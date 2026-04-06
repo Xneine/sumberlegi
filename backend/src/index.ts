@@ -1,0 +1,42 @@
+import express from 'express';
+import cors from 'cors';
+import { getDb } from './database.js';
+import wilayahRouter from './routes/wilayah.js';
+import barangRouter from './routes/barang.js';
+import mobilRouter from './routes/mobil.js';
+import sopirRouter from './routes/sopir.js';
+import pelangganRouter from './routes/pelanggan.js';
+import proyekRouter from './routes/proyek.js';
+import sparepartRouter from './routes/sparepart.js';
+import hargaJualRouter from './routes/hargaJual.js';
+import suratJalanRouter from './routes/suratJalan.js';
+import suratTagihanRouter from './routes/suratTagihan.js';
+
+const app = express();
+const PORT = process.env.PORT || 3001;
+
+app.use(cors());
+app.use(express.json());
+
+// Init DB on startup
+getDb();
+
+// Routes
+app.use('/api/wilayah', wilayahRouter);
+app.use('/api/barang', barangRouter);
+app.use('/api/mobil', mobilRouter);
+app.use('/api/sopir', sopirRouter);
+app.use('/api/pelanggan', pelangganRouter);
+app.use('/api/proyek', proyekRouter);
+app.use('/api/sparepart', sparepartRouter);
+app.use('/api/harga-jual', hargaJualRouter);
+app.use('/api/surat-jalan', suratJalanRouter);
+app.use('/api/surat-tagihan', suratTagihanRouter);
+
+app.get('/api/health', (_req, res) => {
+    res.json({ status: 'ok', timestamp: new Date().toISOString() });
+});
+
+app.listen(PORT, () => {
+    console.log(`🚀 Backend running on http://localhost:${PORT}`);
+});

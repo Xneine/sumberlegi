@@ -3,7 +3,8 @@ import Modal from '../ui/Modal';
 import Button from '../ui/Button';
 
 interface ConfirmModalProps {
-  isOpen: boolean;
+  open?: boolean;
+  isOpen?: boolean;
   onClose: () => void;
   onConfirm: () => void;
   title?: string;
@@ -12,7 +13,8 @@ interface ConfirmModalProps {
   confirmVariant?: 'danger' | 'primary';
 }
 
-export default function ConfirmModal({
+export function ConfirmModal({
+  open,
   isOpen,
   onClose,
   onConfirm,
@@ -23,7 +25,7 @@ export default function ConfirmModal({
 }: ConfirmModalProps) {
   return (
     <Modal
-      isOpen={isOpen}
+      open={open ?? isOpen}
       onClose={onClose}
       title={title}
       size="sm"
@@ -45,3 +47,5 @@ export default function ConfirmModal({
     </Modal>
   );
 }
+
+export default ConfirmModal;

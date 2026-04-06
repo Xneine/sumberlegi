@@ -1,270 +1,421 @@
-import { useState, useMemo } from 'react';
-import { Plus, Eye, Pencil, Trash2, Search, Calendar } from 'lucide-react';
-import { suratJalanData as initialData, sopirData, wilayahData, type SuratJalan } from '../../data/dummyData';
-import Table, { type Column } from '../../components/ui/Table';
-import Button from '../../components/ui/Button';
-import Badge from '../../components/ui/Badge';
+import { useState, useEffect, useCallback } from 'react';
+import { Search, Plus, Pencil, Trash2, Eye, X } from 'lucide-react';
+import { api } from '../../api';
 import Modal from '../../components/ui/Modal';
-import ConfirmModal from '../../components/shared/ConfirmModal';
-import Pagination from '../../components/shared/Pagination';
-import EmptyState from '../../components/shared/EmptyState';
+import Button from '../../components/ui/Button';
+import Input from '../../components/ui/Input';
+import { ConfirmModal } from '../../components/shared/ConfirmModal';
 
-const ITEMS_PER_PAGE = 10;
+interface SuratJalan {
+  id: number; no_surat_jalan: string; sopir_id: number; mobil_id: number;
+  pelanggan_id: number; wilayah_id: number; proyek_id: number | null;
+  tanggal: string; harga_transport: number; total_penjualan: number;
+  surat_tagihan_id: number | null; sopir_nama: string; no_polisi: string;
+  pelanggan_nama: string; wilayah_nama: string; proyek_nama: string | null;
+  items?: SJItem[];
+}
+interface SJItem { id?: number; barang_id: number; barang_nama?: string; satuan: string; qty: number; harga: number; subtotal: number; }
+interface Option { id: number; nama: string; no_polisi?: string; satuan?: string; }
+
+const emptyForm = {
+  no_surat_jalan: '', sopir_id: 0, mobil_id: 0, pelanggan_id: 0,
+  wilayah_id: 0, proyek_id: null as number | null, tanggal: new Date().toISOString().slice(0, 10),
+  harga_transport: 0, items: [] as SJItem[],
+};
 
 export default function SuratJalanPage() {
-  const [data, setData] = useState<SuratJalan[]>(initialData);
+  const [data, setData] = useState<SuratJalan[]>([]);
+  const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
-  const [filterSopir, setFilterSopir] = useState('');
-  const [filterWilayah, setFilterWilayah] = useState('');
-  const [filterDateFrom, setFilterDateFrom] = useState('');
-  const [filterDateTo, setFilterDateTo] = useState('');
-  const [currentPage, setCurrentPage] = useState(1);
+  const [modalOpen, setModalOpen] = useState(false);
+  const [detailModal, setDetailModal] = useState<SuratJalan | null>(null);
+  const [editItem, setEditItem] = useState<SuratJalan | null>(null);
+  const [deleteItem, setDeleteItem] = useState<SuratJalan | null>(null);
+  const [form, setForm] = useState(emptyForm);
 
-  const [detailItem, setDetailItem] = useState<SuratJalan | null>(null);
-  const [deleteTarget, setDeleteTarget] = useState<SuratJalan | null>(null);
+  // FK lists
+  const [sopirList, setSopirList] = useState<Option[]>([]);
+  const [mobilList, setMobilList] = useState<Option[]>([]);
+  const [pelangganList, setPelangganList] = useState<Option[]>([]);
+  const [wilayahList, setWilayahList] = useState<Option[]>([]);
+  const [proyekList, setProyekList] = useState<any[]>([]);
+  const [barangList, setBarangList] = useState<any[]>([]);
 
-  const filtered = useMemo(() => {
-    return data.filter((sj) => {
-      const matchSearch =
-        sj.noSJ.toLowerCase().includes(search.toLowerCase()) ||
-        sj.pelanggan.toLowerCase().includes(search.toLowerCase()) ||
-        sj.barang.toLowerCase().includes(search.toLowerCase());
-      const matchSopir = !filterSopir || sj.sopir === filterSopir;
-      const matchWilayah = !filterWilayah || sj.wilayah === filterWilayah;
-      const matchDateFrom = !filterDateFrom || sj.tanggal >= filterDateFrom;
-      const matchDateTo = !filterDateTo || sj.tanggal <= filterDateTo;
-      return matchSearch && matchSopir && matchWilayah && matchDateFrom && matchDateTo;
+  const load = useCallback(async () => {
+    setLoading(true);
+    try {
+      const params: Record<string, string> = {};
+      if (search) params.search = search;
+      setData(await api.list<SuratJalan>(api.suratJalan, params));
+    } catch (e) { console.error(e); }
+    setLoading(false);
+  }, [search]);
+
+  const loadOptions = async () => {
+    try {
+      const [s, m, p, w, pr, b] = await Promise.all([
+        api.list<Option>(api.sopir, { status: '1' }),
+        api.list<any>(api.mobil, { status: '1' }),
+        api.list<Option>(api.pelanggan, { status: '1' }),
+        api.list<Option>(api.wilayah, { status: '1' }),
+        api.list<any>(api.proyek, { status: '1' }),
+        api.list<any>(api.barang, { status: '1' }),
+      ]);
+      setSopirList(s); setMobilList(m); setPelangganList(p); setWilayahList(w); setProyekList(pr); setBarangList(b);
+    } catch (e) { console.error(e); }
+  };
+
+  useEffect(() => { load(); }, [load]);
+  useEffect(() => { loadOptions(); }, []);
+
+  const parseSatuan = (s: string): string[] => { try { return JSON.parse(s); } catch { return ['Ritase']; } };
+
+  const openAdd = () => {
+    setEditItem(null);
+    setForm({ ...emptyForm, tanggal: new Date().toISOString().slice(0, 10) });
+    setModalOpen(true);
+  };
+
+  const openEdit = async (item: SuratJalan) => {
+    try {
+      const detail = await api.get<SuratJalan>(api.suratJalan, item.id);
+      setEditItem(item);
+      setForm({
+        no_surat_jalan: detail.no_surat_jalan,
+        sopir_id: detail.sopir_id,
+        mobil_id: detail.mobil_id,
+        pelanggan_id: detail.pelanggan_id,
+        wilayah_id: detail.wilayah_id,
+        proyek_id: detail.proyek_id,
+        tanggal: detail.tanggal,
+        harga_transport: detail.harga_transport,
+        items: detail.items || [],
+      });
+      setModalOpen(true);
+    } catch (e: any) { alert(e.message); }
+  };
+
+  const openDetail = async (item: SuratJalan) => {
+    try {
+      setDetailModal(await api.get<SuratJalan>(api.suratJalan, item.id));
+    } catch (e: any) { alert(e.message); }
+  };
+
+  // Auto-lookup harga when barang/pelanggan/wilayah set
+  const lookupPrice = async (barang_id: number, satuanArr: string[]) => {
+    if (!form.pelanggan_id || !form.wilayah_id || !barang_id) return null;
+    try {
+      const h = await api.lookupHarga(form.pelanggan_id, form.wilayah_id, barang_id, form.proyek_id ?? undefined);
+      if (!h) return null;
+      // Pick the first matching satuan
+      const sat = satuanArr[0] || 'Ritase';
+      const priceMap: Record<string, number> = { Ritase: h.harga_ritase, Biji: h.harga_biji, M3: h.harga_volume, Harian: 0 };
+      return { harga: priceMap[sat] || 0, transport: h.harga_transport || 0 };
+    } catch { return null; }
+  };
+
+  const addItem = () => {
+    setForm(f => ({ ...f, items: [...f.items, { barang_id: 0, satuan: 'Ritase', qty: 1, harga: 0, subtotal: 0 }] }));
+  };
+
+  const updateItem = async (idx: number, field: string, value: any) => {
+    setForm(f => {
+      const items = [...f.items];
+      items[idx] = { ...items[idx], [field]: value };
+      // Recalculate subtotal
+      if (field === 'qty' || field === 'harga') {
+        items[idx].subtotal = (items[idx].qty || 0) * (items[idx].harga || 0);
+      }
+      return { ...f, items };
     });
-  }, [data, search, filterSopir, filterWilayah, filterDateFrom, filterDateTo]);
 
-  const totalPages = Math.ceil(filtered.length / ITEMS_PER_PAGE);
-  const paginated = filtered.slice((currentPage - 1) * ITEMS_PER_PAGE, currentPage * ITEMS_PER_PAGE);
+    // Auto-price when barang changes
+    if (field === 'barang_id' && value) {
+      const brg = barangList.find((b: any) => b.id === Number(value));
+      const satuanArr = brg ? parseSatuan(brg.satuan) : ['Ritase'];
+      const sat = satuanArr[0] || 'Ritase';
+      const price = await lookupPrice(Number(value), satuanArr);
+      setForm(f => {
+        const items = [...f.items];
+        items[idx] = { ...items[idx], satuan: sat, harga: price?.harga || 0, subtotal: (items[idx].qty || 0) * (price?.harga || 0) };
+        // Also set transport from lookup
+        return { ...f, items, harga_transport: price?.transport ?? f.harga_transport };
+      });
+    }
 
-  const handleDelete = () => {
-    if (deleteTarget) {
-      setData((prev) => prev.filter((sj) => sj.id !== deleteTarget.id));
-      setDeleteTarget(null);
+    if (field === 'satuan') {
+      const brg = barangList.find((b: any) => b.id === form.items[idx]?.barang_id);
+      if (brg) {
+        const price = await lookupPrice(brg.id, [value]);
+        if (price) {
+          const priceMap: Record<string, number> = { Ritase: 0, Biji: 0, M3: 0 };
+          // Need to re-lookup since we changed satuan
+          const h = await api.lookupHarga(form.pelanggan_id, form.wilayah_id, brg.id, form.proyek_id ?? undefined);
+          if (h) {
+            priceMap.Ritase = h.harga_ritase; priceMap.Biji = h.harga_biji; priceMap.M3 = h.harga_volume;
+          }
+          const newHarga = priceMap[value] || 0;
+          setForm(f => {
+            const items = [...f.items];
+            items[idx] = { ...items[idx], harga: newHarga, subtotal: (items[idx].qty || 0) * newHarga };
+            return { ...f, items };
+          });
+        }
+      }
     }
   };
 
-  const statusVariant = (status: string) => {
-    if (status === 'Selesai') return 'success';
-    if (status === 'Proses') return 'warning';
-    return 'danger';
+  const removeItem = (idx: number) => {
+    setForm(f => ({ ...f, items: f.items.filter((_, i) => i !== idx) }));
   };
 
-  const columns: Column<SuratJalan>[] = [
-    {
-      key: 'noSJ',
-      label: 'No SJ',
-      sortable: true,
-      render: (item) => <span className="text-amber-400 font-semibold">{item.noSJ}</span>,
-    },
-    { key: 'tanggal', label: 'Tanggal', sortable: true },
-    { key: 'sopir', label: 'Sopir', sortable: true },
-    { key: 'pelanggan', label: 'Pelanggan', sortable: true },
-    { key: 'proyek', label: 'Proyek', render: (item) => <span className="text-slate-400 text-xs">{item.proyek}</span> },
-    { key: 'barang', label: 'Barang' },
-    {
-      key: 'wilayah',
-      label: 'Wilayah',
-      render: (item) => <Badge variant="info">{item.wilayah}</Badge>,
-    },
-    {
-      key: 'ritase',
-      label: 'Ritase',
-      className: 'text-center',
-      render: (item) => <span className="font-medium">{item.ritase}</span>,
-    },
-    {
-      key: 'volume',
-      label: 'Volume',
-      className: 'text-center',
-      render: (item) => <span className="font-medium">{item.volume > 0 ? item.volume.toFixed(1) : '-'}</span>,
-    },
-    {
-      key: 'status',
-      label: 'Status',
-      sortable: true,
-      render: (item) => <Badge variant={statusVariant(item.status)}>{item.status}</Badge>,
-    },
-    {
-      key: 'actions',
-      label: 'Aksi',
-      className: 'w-36',
-      render: (item) => (
-        <div className="flex items-center gap-1">
-          <button
-            onClick={(e) => { e.stopPropagation(); setDetailItem(item); }}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-blue-400 hover:bg-slate-700 transition-colors cursor-pointer"
-            title="Detail"
-          >
-            <Eye size={15} />
-          </button>
-          <button
-            onClick={(e) => e.stopPropagation()}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-amber-400 hover:bg-slate-700 transition-colors cursor-pointer"
-            title="Edit"
-          >
-            <Pencil size={15} />
-          </button>
-          <button
-            onClick={(e) => { e.stopPropagation(); setDeleteTarget(item); }}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-red-400 hover:bg-slate-700 transition-colors cursor-pointer"
-            title="Hapus"
-          >
-            <Trash2 size={15} />
-          </button>
-        </div>
-      ),
-    },
-  ];
+  const save = async () => {
+    try {
+      if (editItem) { await api.update(api.suratJalan, editItem.id, form); }
+      else { await api.create(api.suratJalan, form); }
+      setModalOpen(false); load();
+    } catch (e: any) { alert(e.message); }
+  };
+
+  const remove = async () => {
+    if (!deleteItem) return;
+    try { await api.del(api.suratJalan, deleteItem.id); setDeleteItem(null); load(); }
+    catch (e: any) { alert(e.message); }
+  };
+
+  const totalItems = form.items.reduce((s, i) => s + (i.subtotal || 0), 0);
+  const filteredProyek = proyekList.filter((p: any) =>
+    (!form.pelanggan_id || p.pelanggan_id === form.pelanggan_id) &&
+    (!form.wilayah_id || p.wilayah_id === form.wilayah_id)
+  );
+
+  const fmt = (v: number) => `Rp. ${v.toLocaleString('id-ID')}`;
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-white">Surat Jalan</h1>
-          <p className="text-sm text-slate-400 mt-1">Kelola transaksi surat jalan</p>
-        </div>
-        <Button>
-          <Plus size={16} />
-          Buat Surat Jalan
-        </Button>
+    <div>
+      <div className="flex items-center justify-between mb-6">
+        <h1 className="text-2xl font-bold">Surat Jalan</h1>
+        <Button onClick={openAdd}><Plus size={16} /> Buat Baru</Button>
       </div>
 
-      {/* Filter Bar */}
-      <div className="bg-slate-800 border border-slate-700 rounded-xl p-4">
-        <div className="flex flex-wrap gap-3 items-end">
-          <div className="space-y-1">
-            <label className="text-xs text-slate-400 font-medium">Tanggal Dari</label>
-            <div className="relative">
-              <Calendar size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-              <input
-                type="date"
-                value={filterDateFrom}
-                onChange={(e) => { setFilterDateFrom(e.target.value); setCurrentPage(1); }}
-                className="pl-9 pr-3 py-2 text-sm bg-slate-700 border border-slate-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-amber-400"
-              />
-            </div>
-          </div>
-          <div className="space-y-1">
-            <label className="text-xs text-slate-400 font-medium">Tanggal Sampai</label>
-            <div className="relative">
-              <Calendar size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-              <input
-                type="date"
-                value={filterDateTo}
-                onChange={(e) => { setFilterDateTo(e.target.value); setCurrentPage(1); }}
-                className="pl-9 pr-3 py-2 text-sm bg-slate-700 border border-slate-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-amber-400"
-              />
-            </div>
-          </div>
-
-          <div className="space-y-1">
-            <label className="text-xs text-slate-400 font-medium">Sopir</label>
-            <select
-              value={filterSopir}
-              onChange={(e) => { setFilterSopir(e.target.value); setCurrentPage(1); }}
-              className="px-3 py-2 text-sm bg-slate-700 border border-slate-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-amber-400 cursor-pointer"
-            >
-              <option value="">Semua Sopir</option>
-              {sopirData.map((s) => (
-                <option key={s.id} value={s.nama}>{s.nama}</option>
-              ))}
-            </select>
-          </div>
-
-          <div className="space-y-1">
-            <label className="text-xs text-slate-400 font-medium">Wilayah</label>
-            <select
-              value={filterWilayah}
-              onChange={(e) => { setFilterWilayah(e.target.value); setCurrentPage(1); }}
-              className="px-3 py-2 text-sm bg-slate-700 border border-slate-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-amber-400 cursor-pointer"
-            >
-              <option value="">Semua Wilayah</option>
-              {wilayahData.filter((w) => w.status === 'Aktif').map((w) => (
-                <option key={w.id} value={w.nama}>{w.nama}</option>
-              ))}
-            </select>
-          </div>
-
-          <div className="flex-1 min-w-[200px]">
-            <label className="text-xs text-slate-400 font-medium block mb-1">Pencarian</label>
-            <div className="relative">
-              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-              <input
-                type="text"
-                placeholder="Cari No SJ, pelanggan, barang..."
-                value={search}
-                onChange={(e) => { setSearch(e.target.value); setCurrentPage(1); }}
-                className="w-full pl-9 pr-4 py-2 text-sm bg-slate-700 border border-slate-600 rounded-lg text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-400"
-              />
-            </div>
-          </div>
-        </div>
+      <div className="relative mb-4 max-w-sm">
+        <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
+        <input type="text" placeholder="Cari no. surat jalan..." value={search} onChange={e => setSearch(e.target.value)}
+          className="w-full pl-9 pr-4 py-2 bg-slate-800 border border-slate-700 rounded-lg text-sm text-slate-200 placeholder:text-slate-500 focus:outline-none focus:border-amber-500/50" />
       </div>
 
-      {/* Table */}
-      {filtered.length === 0 ? (
-        <EmptyState title="Surat Jalan tidak ditemukan" message="Coba ubah filter atau kata kunci pencarian." />
-      ) : (
-        <>
-          <Table columns={columns} data={paginated} />
-          <Pagination
-            currentPage={currentPage}
-            totalPages={totalPages}
-            totalItems={filtered.length}
-            itemsPerPage={ITEMS_PER_PAGE}
-            onPageChange={setCurrentPage}
-          />
-        </>
-      )}
+      <div className="bg-slate-800/50 border border-slate-700/50 rounded-xl overflow-hidden">
+        <table className="w-full text-sm">
+          <thead><tr className="border-b border-slate-700/50 text-slate-400">
+            <th className="text-left px-4 py-3 font-medium">No. SJ</th>
+            <th className="text-left px-4 py-3 font-medium">Tanggal</th>
+            <th className="text-left px-4 py-3 font-medium">Pelanggan</th>
+            <th className="text-left px-4 py-3 font-medium">Sopir</th>
+            <th className="text-left px-4 py-3 font-medium">No. Polisi</th>
+            <th className="text-right px-4 py-3 font-medium">Total</th>
+            <th className="text-center px-4 py-3 font-medium">Tagihan</th>
+            <th className="text-center px-4 py-3 font-medium w-28">Aksi</th>
+          </tr></thead>
+          <tbody>
+            {loading ? (
+              <tr><td colSpan={8} className="px-4 py-8 text-center text-slate-500">Memuat...</td></tr>
+            ) : data.length === 0 ? (
+              <tr><td colSpan={8} className="px-4 py-8 text-center text-slate-500">Tidak ada data</td></tr>
+            ) : data.map(item => (
+              <tr key={item.id} className="border-b border-slate-700/30 hover:bg-slate-700/20">
+                <td className="px-4 py-3 font-medium font-mono">{item.no_surat_jalan}</td>
+                <td className="px-4 py-3 text-slate-400">{item.tanggal}</td>
+                <td className="px-4 py-3">{item.pelanggan_nama}</td>
+                <td className="px-4 py-3 text-slate-400">{item.sopir_nama}</td>
+                <td className="px-4 py-3 text-slate-400 font-mono">{item.no_polisi}</td>
+                <td className="px-4 py-3 text-right text-slate-300">{fmt(item.total_penjualan)}</td>
+                <td className="px-4 py-3 text-center">
+                  <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${item.surat_tagihan_id ? 'bg-emerald-500/15 text-emerald-400' : 'bg-amber-500/15 text-amber-400'}`}>
+                    {item.surat_tagihan_id ? 'Sudah' : 'Belum'}
+                  </span>
+                </td>
+                <td className="px-4 py-3 text-center">
+                  <div className="flex items-center justify-center gap-1">
+                    <button onClick={() => openDetail(item)} className="p-1.5 rounded-lg hover:bg-slate-700 text-slate-400 hover:text-blue-400"><Eye size={14} /></button>
+                    <button onClick={() => openEdit(item)} className="p-1.5 rounded-lg hover:bg-slate-700 text-slate-400 hover:text-amber-400"><Pencil size={14} /></button>
+                    <button onClick={() => setDeleteItem(item)} className="p-1.5 rounded-lg hover:bg-slate-700 text-slate-400 hover:text-red-400"><Trash2 size={14} /></button>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
 
       {/* Detail Modal */}
-      <Modal
-        isOpen={!!detailItem}
-        onClose={() => setDetailItem(null)}
-        title={`Detail ${detailItem?.noSJ || ''}`}
-        size="lg"
-        footer={<Button variant="secondary" onClick={() => setDetailItem(null)}>Tutup</Button>}
-      >
-        {detailItem && (
-          <div className="grid grid-cols-2 gap-4">
-            {[
-              { label: 'No Surat Jalan', value: detailItem.noSJ },
-              { label: 'Tanggal', value: detailItem.tanggal },
-              { label: 'Sopir', value: detailItem.sopir },
-              { label: 'Pelanggan', value: detailItem.pelanggan },
-              { label: 'Proyek', value: detailItem.proyek },
-              { label: 'Barang', value: detailItem.barang },
-              { label: 'Wilayah', value: detailItem.wilayah },
-              { label: 'Ritase', value: String(detailItem.ritase) },
-              { label: 'Volume (M³)', value: detailItem.volume > 0 ? detailItem.volume.toFixed(1) : '-' },
-              { label: 'Status', value: detailItem.status },
-            ].map((field) => (
-              <div key={field.label} className="space-y-1">
-                <p className="text-xs text-slate-500 uppercase tracking-wider">{field.label}</p>
-                <p className="text-sm text-white font-medium">
-                  {field.label === 'Status' ? (
-                    <Badge variant={statusVariant(field.value)}>{field.value}</Badge>
-                  ) : (
-                    field.value
-                  )}
-                </p>
-              </div>
-            ))}
+      {detailModal && (
+        <Modal open={!!detailModal} onClose={() => setDetailModal(null)} title={`Detail SJ: ${detailModal.no_surat_jalan}`} size="lg">
+          <div className="space-y-4">
+            <div className="grid grid-cols-3 gap-4 text-sm">
+              <div><span className="text-slate-500">Tanggal:</span> <span className="text-slate-200 ml-1">{detailModal.tanggal}</span></div>
+              <div><span className="text-slate-500">Pelanggan:</span> <span className="text-slate-200 ml-1">{detailModal.pelanggan_nama}</span></div>
+              <div><span className="text-slate-500">Wilayah:</span> <span className="text-slate-200 ml-1">{detailModal.wilayah_nama}</span></div>
+              <div><span className="text-slate-500">Sopir:</span> <span className="text-slate-200 ml-1">{detailModal.sopir_nama}</span></div>
+              <div><span className="text-slate-500">No. Polisi:</span> <span className="text-slate-200 ml-1 font-mono">{detailModal.no_polisi}</span></div>
+              <div><span className="text-slate-500">Transport:</span> <span className="text-amber-400 ml-1">{fmt(detailModal.harga_transport)}</span></div>
+            </div>
+            {detailModal.items && detailModal.items.length > 0 && (
+              <table className="w-full text-sm border-t border-slate-700/50">
+                <thead><tr className="text-slate-400 border-b border-slate-700/30">
+                  <th className="text-left px-3 py-2">Barang</th>
+                  <th className="text-left px-3 py-2">Satuan</th>
+                  <th className="text-right px-3 py-2">Qty</th>
+                  <th className="text-right px-3 py-2">Harga</th>
+                  <th className="text-right px-3 py-2">Subtotal</th>
+                </tr></thead>
+                <tbody>
+                  {detailModal.items.map((it, i) => (
+                    <tr key={i} className="border-b border-slate-700/20">
+                      <td className="px-3 py-2">{it.barang_nama}</td>
+                      <td className="px-3 py-2 text-slate-400">{it.satuan}</td>
+                      <td className="px-3 py-2 text-right">{it.qty}</td>
+                      <td className="px-3 py-2 text-right text-slate-300">{fmt(it.harga)}</td>
+                      <td className="px-3 py-2 text-right font-medium">{fmt(it.subtotal)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+                <tfoot><tr className="border-t border-slate-600">
+                  <td colSpan={4} className="px-3 py-2 text-right font-medium text-slate-300">TOTAL</td>
+                  <td className="px-3 py-2 text-right font-bold text-amber-400">{fmt(detailModal.total_penjualan)}</td>
+                </tr></tfoot>
+              </table>
+            )}
           </div>
-        )}
+        </Modal>
+      )}
+
+      {/* Create/Edit Modal */}
+      <Modal open={modalOpen} onClose={() => setModalOpen(false)} title={editItem ? 'Edit Surat Jalan' : 'Buat Surat Jalan'} size="xl">
+        <div className="space-y-4">
+          <div className="grid grid-cols-3 gap-4">
+            <Input label="No. Surat Jalan" required value={form.no_surat_jalan}
+              onChange={e => setForm({ ...form, no_surat_jalan: e.target.value })} />
+            <Input label="Tanggal" type="date" required value={form.tanggal}
+              onChange={e => setForm({ ...form, tanggal: e.target.value })} />
+            <div>
+              <label className="block text-sm font-medium text-slate-300 mb-1">Pelanggan <span className="text-amber-400">*</span></label>
+              <select value={form.pelanggan_id} onChange={e => setForm({ ...form, pelanggan_id: Number(e.target.value), proyek_id: null })}
+                className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-amber-500/50">
+                <option value={0}>-- Pilih --</option>
+                {pelangganList.map(p => <option key={p.id} value={p.id}>{p.nama}</option>)}
+              </select>
+            </div>
+          </div>
+          <div className="grid grid-cols-3 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-slate-300 mb-1">Wilayah <span className="text-amber-400">*</span></label>
+              <select value={form.wilayah_id} onChange={e => setForm({ ...form, wilayah_id: Number(e.target.value), proyek_id: null })}
+                className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-amber-500/50">
+                <option value={0}>-- Pilih --</option>
+                {wilayahList.map(w => <option key={w.id} value={w.id}>{w.nama}</option>)}
+              </select>
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-slate-300 mb-1">Proyek</label>
+              <select value={form.proyek_id ?? ''} onChange={e => setForm({ ...form, proyek_id: e.target.value ? Number(e.target.value) : null })}
+                className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-amber-500/50">
+                <option value="">-- Opsional --</option>
+                {filteredProyek.map((p: any) => <option key={p.id} value={p.id}>{p.nama}</option>)}
+              </select>
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-slate-300 mb-1">Sopir <span className="text-amber-400">*</span></label>
+              <select value={form.sopir_id} onChange={e => setForm({ ...form, sopir_id: Number(e.target.value) })}
+                className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-amber-500/50">
+                <option value={0}>-- Pilih --</option>
+                {sopirList.map(s => <option key={s.id} value={s.id}>{s.nama}</option>)}
+              </select>
+            </div>
+          </div>
+          <div className="grid grid-cols-3 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-slate-300 mb-1">No. Polisi <span className="text-amber-400">*</span></label>
+              <select value={form.mobil_id} onChange={e => setForm({ ...form, mobil_id: Number(e.target.value) })}
+                className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-amber-500/50">
+                <option value={0}>-- Pilih --</option>
+                {mobilList.map((m: any) => <option key={m.id} value={m.id}>{m.no_polisi} — {m.merk}</option>)}
+              </select>
+            </div>
+            <Input label="Harga Transport" type="number" prefix="Rp." value={form.harga_transport || ''}
+              onChange={e => setForm({ ...form, harga_transport: Number(e.target.value) })} />
+          </div>
+
+          {/* Items table */}
+          <div className="border-t border-slate-700/50 pt-4">
+            <div className="flex items-center justify-between mb-3">
+              <h4 className="text-sm font-medium text-slate-300">Barang</h4>
+              <button onClick={addItem} className="text-xs text-amber-400 hover:text-amber-300 flex items-center gap-1"><Plus size={14} /> Tambah Barang</button>
+            </div>
+            {form.items.length > 0 && (
+              <table className="w-full text-sm">
+                <thead><tr className="text-slate-400 border-b border-slate-700/50">
+                  <th className="text-left px-2 py-2">Barang</th>
+                  <th className="text-left px-2 py-2 w-24">Satuan</th>
+                  <th className="text-right px-2 py-2 w-20">Qty</th>
+                  <th className="text-right px-2 py-2 w-32">Harga</th>
+                  <th className="text-right px-2 py-2 w-32">Subtotal</th>
+                  <th className="w-10"></th>
+                </tr></thead>
+                <tbody>
+                  {form.items.map((item, idx) => {
+                    const brg = barangList.find((b: any) => b.id === item.barang_id);
+                    const satuanOpts = brg ? parseSatuan(brg.satuan) : ['Ritase', 'M3', 'Biji'];
+                    return (
+                      <tr key={idx} className="border-b border-slate-700/20">
+                        <td className="px-2 py-1">
+                          <select value={item.barang_id} onChange={e => updateItem(idx, 'barang_id', Number(e.target.value))}
+                            className="w-full bg-slate-800 border border-slate-700 rounded px-2 py-1.5 text-sm text-slate-200 focus:outline-none focus:border-amber-500/50">
+                            <option value={0}>-- Pilih --</option>
+                            {barangList.map((b: any) => <option key={b.id} value={b.id}>{b.nama}</option>)}
+                          </select>
+                        </td>
+                        <td className="px-2 py-1">
+                          <select value={item.satuan} onChange={e => updateItem(idx, 'satuan', e.target.value)}
+                            className="w-full bg-slate-800 border border-slate-700 rounded px-2 py-1.5 text-sm text-slate-200 focus:outline-none focus:border-amber-500/50">
+                            {satuanOpts.map(s => <option key={s} value={s}>{s}</option>)}
+                          </select>
+                        </td>
+                        <td className="px-2 py-1">
+                          <input type="number" value={item.qty || ''} onChange={e => updateItem(idx, 'qty', Number(e.target.value))}
+                            className="w-full bg-slate-800 border border-slate-700 rounded px-2 py-1.5 text-sm text-right text-slate-200 focus:outline-none focus:border-amber-500/50" />
+                        </td>
+                        <td className="px-2 py-1">
+                          <input type="number" value={item.harga || ''} onChange={e => updateItem(idx, 'harga', Number(e.target.value))}
+                            className="w-full bg-slate-800 border border-slate-700 rounded px-2 py-1.5 text-sm text-right text-slate-200 focus:outline-none focus:border-amber-500/50" />
+                        </td>
+                        <td className="px-2 py-1 text-right text-slate-300 font-medium">{fmt(item.subtotal || 0)}</td>
+                        <td className="px-2 py-1">
+                          <button onClick={() => removeItem(idx)} className="p-1 text-slate-500 hover:text-red-400"><X size={14} /></button>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+                <tfoot><tr className="border-t border-slate-600">
+                  <td colSpan={4} className="px-2 py-2 text-right font-medium text-slate-300">TOTAL</td>
+                  <td className="px-2 py-2 text-right font-bold text-amber-400">{fmt(totalItems)}</td>
+                  <td></td>
+                </tr></tfoot>
+              </table>
+            )}
+          </div>
+
+          <div className="flex justify-end gap-2 pt-2">
+            <Button variant="secondary" onClick={() => setModalOpen(false)}>Batal</Button>
+            <Button onClick={save} disabled={!form.no_surat_jalan || !form.sopir_id || !form.mobil_id || !form.pelanggan_id || !form.wilayah_id}>
+              {editItem ? 'Update' : 'Simpan'}
+            </Button>
+          </div>
+        </div>
       </Modal>
 
-      {/* Delete Confirmation */}
-      <ConfirmModal
-        isOpen={!!deleteTarget}
-        onClose={() => setDeleteTarget(null)}
-        onConfirm={handleDelete}
-        message={`Yakin ingin menghapus surat jalan "${deleteTarget?.noSJ}"? Tindakan ini tidak dapat dibatalkan.`}
-      />
+      <ConfirmModal open={!!deleteItem} onClose={() => setDeleteItem(null)} onConfirm={remove}
+        title="Hapus Surat Jalan" message={`Yakin hapus "${deleteItem?.no_surat_jalan}"?`} />
     </div>
   );
 }

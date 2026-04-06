@@ -1,41 +1,38 @@
-import { useLocation, useNavigate } from 'react-router-dom';
-import { menuStructure } from '../../data/dummyData';
+import { NavLink, useLocation } from 'react-router-dom';
+import { menuConfig } from '../../data/menuConfig';
 
-interface SidebarProps {
-  activeMenu: string;
-}
-
-export default function Sidebar({ activeMenu }: SidebarProps) {
+export default function Sidebar() {
   const location = useLocation();
-  const navigate = useNavigate();
 
-  const group = menuStructure.find((g) => g.key === activeMenu);
+  // Find current menu group based on path
+  const currentGroup = menuConfig.find(g =>
+    g.children.some(c => location.pathname.startsWith(c.path))
+  );
 
-  if (!group) return null;
+  if (!currentGroup) return null;
 
   return (
-    <aside className="fixed left-0 top-14 bottom-0 w-56 bg-slate-900 border-r border-slate-700 overflow-y-auto z-30">
-      <div className="px-4 py-4">
-        <h2 className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-3">
-          {group.label}
-        </h2>
+    <aside className="w-56 bg-slate-850 border-r border-slate-700/50 min-h-[calc(100vh-3.5rem)] shrink-0">
+      <div className="p-4">
+        <h3 className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-3 px-3">
+          {currentGroup.label}
+        </h3>
         <nav className="space-y-0.5">
-          {group.items.map((item) => {
-            const isActive = location.pathname === item.path;
-            return (
-              <button
-                key={item.path}
-                onClick={() => navigate(item.path)}
-                className={`w-full text-left px-3 py-2 text-sm rounded-lg transition-all duration-150 cursor-pointer ${
+          {currentGroup.children.map((item) => (
+            <NavLink
+              key={item.path}
+              to={item.path}
+              className={({ isActive }) =>
+                `block px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
                   isActive
-                    ? 'bg-slate-700/60 text-amber-400 border-l-2 border-amber-400 font-medium'
-                    : 'text-slate-400 hover:text-white hover:bg-slate-800'
-                }`}
-              >
-                {item.label}
-              </button>
-            );
-          })}
+                    ? 'bg-amber-500/15 text-amber-400'
+                    : 'text-slate-400 hover:bg-slate-800 hover:text-white'
+                }`
+              }
+            >
+              {item.label}
+            </NavLink>
+          ))}
         </nav>
       </div>
     </aside>
