@@ -14,7 +14,7 @@ interface Barang {
   keterangan: string; status: number;
 }
 
-const emptyForm = { nama: '', jenis: 'Batu', satuan: ['Ritase'] as string[], harga_harian: 0, keterangan: '', status: 1 };
+const emptyForm = { nama: '', jenis: 'Batu', satuan: 'Ritase', harga_harian: 0, keterangan: '', status: 1 };
 
 export default function BarangPage() {
   const [data, setData] = useState<Barang[]>([]);
@@ -47,18 +47,20 @@ export default function BarangPage() {
   const openAdd = () => { setEditItem(null); setForm({ ...emptyForm }); setModalOpen(true); };
   const openEdit = (item: Barang) => {
     setEditItem(item);
-    setForm({ nama: item.nama, jenis: item.jenis, satuan: parseSatuan(item.satuan), harga_harian: item.harga_harian, keterangan: item.keterangan, status: item.status });
+    const sat = parseSatuan(item.satuan);
+    setForm({ nama: item.nama, jenis: item.jenis, satuan: sat[0] || 'Ritase', harga_harian: item.harga_harian, keterangan: item.keterangan, status: item.status });
     setModalOpen(true);
   };
 
-  const toggleSatuan = (s: string) => {
-    setForm(f => ({ ...f, satuan: f.satuan.includes(s) ? f.satuan.filter(x => x !== s) : [...f.satuan, s] }));
+  const selectSatuan = (s: string) => {
+    setForm(f => ({ ...f, satuan: s, harga_harian: s !== 'Harian' ? 0 : f.harga_harian }));
   };
 
   const save = async () => {
     try {
-      if (editItem) { await api.update(api.barang, editItem.id, form); }
-      else { await api.create(api.barang, form); }
+      const payload = { ...form, satuan: JSON.stringify([form.satuan]) };
+      if (editItem) { await api.update(api.barang, editItem.id, payload); }
+      else { await api.create(api.barang, payload); }
       setModalOpen(false); load();
     } catch (e: any) { alert(e.message); }
   };
@@ -110,7 +112,7 @@ export default function BarangPage() {
                 <td className="px-4 py-3">
                   <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-blue-500/15 text-blue-400">{item.jenis}</span>
                 </td>
-                <td className="px-4 py-3 text-slate-400">{parseSatuan(item.satuan).join(', ')}</td>
+                <td className="px-4 py-3 text-slate-400">{parseSatuan(item.satuan)[0] || '-'}</td>
                 <td className="px-4 py-3 text-right text-slate-300">{item.harga_harian > 0 ? `Rp. ${item.harga_harian.toLocaleString('id-ID')}` : '-'}</td>
                 <td className="px-4 py-3 text-center">
                   <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${item.status ? 'bg-emerald-500/15 text-emerald-400' : 'bg-slate-600/30 text-slate-500'}`}>
@@ -144,14 +146,16 @@ export default function BarangPage() {
             <label className="block text-sm font-medium text-slate-300 mb-2">Satuan</label>
             <div className="flex flex-wrap gap-3">
               {SATUAN_OPTIONS.map(s => (
-                <label key={s} className="flex items-center gap-1.5 text-sm text-slate-300">
-                  <input type="checkbox" checked={form.satuan.includes(s)} onChange={() => toggleSatuan(s)} className="accent-amber-500" />
+                <label key={s} className="flex items-center gap-1.5 text-sm text-slate-300 cursor-pointer">
+                  <input type="radio" name="satuan" checked={form.satuan === s} onChange={() => selectSatuan(s)} className="accent-amber-500" />
                   {s}
                 </label>
               ))}
             </div>
           </div>
-          <Input label="Harga Harian" type="number" prefix="Rp." value={form.harga_harian || ''} onChange={e => setForm({ ...form, harga_harian: Number(e.target.value) })} />
+          {form.satuan === 'Harian' && (
+            <Input label="Harga Harian" type="number" prefix="Rp." value={form.harga_harian || ''} onChange={e => setForm({ ...form, harga_harian: Number(e.target.value) })} />
+          )}
           <Input label="Keterangan" value={form.keterangan} onChange={e => setForm({ ...form, keterangan: e.target.value })} as="textarea" />
           <label className="flex items-center gap-2 text-sm text-slate-300">
             <input type="checkbox" checked={!!form.status} onChange={e => setForm({ ...form, status: e.target.checked ? 1 : 0 })} className="accent-amber-500" />
