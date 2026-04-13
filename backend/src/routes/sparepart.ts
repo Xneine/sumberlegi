@@ -32,7 +32,7 @@ router.post('/', (req, res) => {
 router.put('/:id', (req, res) => {
     const { nama, jenis, satuan, minimum_stok, harga_beli, stok_saat_ini, keterangan, status } = req.body;
     const result = getDb().prepare(
-        'UPDATE sparepart SET nama=?, jenis=?, satuan=?, minimum_stok=?, harga_beli=?, stok_saat_ini=?, keterangan=?, status=?, updated_at=datetime("now","localtime") WHERE id=?'
+        `UPDATE sparepart SET nama=?, jenis=?, satuan=?, minimum_stok=?, harga_beli=?, stok_saat_ini=?, keterangan=?, status=?, updated_at=datetime('now','localtime') WHERE id=?`
     ).run(nama, jenis || '', satuan || '', minimum_stok || 0, harga_beli || 0, stok_saat_ini || 0, keterangan || '', status ?? 1, req.params.id);
     if (result.changes === 0) return res.status(404).json({ error: 'Not found' });
     res.json({ success: true });

@@ -24,17 +24,19 @@ router.get('/:id', (req, res) => {
 router.post('/', (req, res) => {
     const { nama, jenis, satuan, harga_harian, keterangan, status } = req.body;
     if (!nama) return res.status(400).json({ error: 'Nama wajib diisi' });
+    const satuanStr = typeof satuan === 'string' ? satuan : JSON.stringify(satuan || ['Ritase']);
     const result = getDb().prepare(
         'INSERT INTO barang (nama, jenis, satuan, harga_harian, keterangan, status) VALUES (?, ?, ?, ?, ?, ?)'
-    ).run(nama, jenis || 'Batu', JSON.stringify(satuan || ['Ritase']), harga_harian || 0, keterangan || '', status ?? 1);
+    ).run(nama, jenis || 'Batu', satuanStr, harga_harian || 0, keterangan || '', status ?? 1);
     res.status(201).json({ id: result.lastInsertRowid });
 });
 
 router.put('/:id', (req, res) => {
     const { nama, jenis, satuan, harga_harian, keterangan, status } = req.body;
+    const satuanStr = typeof satuan === 'string' ? satuan : JSON.stringify(satuan || ['Ritase']);
     const result = getDb().prepare(
-        'UPDATE barang SET nama=?, jenis=?, satuan=?, harga_harian=?, keterangan=?, status=?, updated_at=datetime("now","localtime") WHERE id=?'
-    ).run(nama, jenis, JSON.stringify(satuan || []), harga_harian || 0, keterangan || '', status ?? 1, req.params.id);
+        `UPDATE barang SET nama=?, jenis=?, satuan=?, harga_harian=?, keterangan=?, status=?, updated_at=datetime('now','localtime') WHERE id=?`
+    ).run(nama, jenis, satuanStr, harga_harian || 0, keterangan || '', status ?? 1, req.params.id);
     if (result.changes === 0) return res.status(404).json({ error: 'Not found' });
     res.json({ success: true });
 });

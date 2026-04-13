@@ -14,7 +14,7 @@ interface SuratJalan {
   pelanggan_nama: string; wilayah_nama: string; proyek_nama: string | null;
   items?: SJItem[];
 }
-interface SJItem { id?: number; barang_id: number; barang_nama?: string; satuan: string; qty: number; harga: number; subtotal: number; }
+interface SJItem { id?: number; barang_id: number; barang_nama?: string; satuan: string; qty: number; harga: number; harga_transport: number; subtotal: number; }
 interface Option { id: number; nama: string; no_polisi?: string; satuan?: string; }
 
 const emptyForm = {
@@ -89,7 +89,7 @@ export default function SuratJalanPage() {
         proyek_id: detail.proyek_id,
         tanggal: detail.tanggal,
         harga_transport: detail.harga_transport,
-        items: detail.items || [],
+        items: (detail.items || []).map(it => ({ ...it, harga_transport: it.harga_transport || 0 })),
       });
       setModalOpen(true);
     } catch (e: any) { alert(e.message); }
@@ -107,22 +107,20 @@ export default function SuratJalanPage() {
     try {
       const h = await api.lookupHarga(form.pelanggan_id, form.wilayah_id, barang_id, form.proyek_id ?? undefined);
       if (!h) return null;
-      // Pick the first matching satuan
       const sat = satuanArr[0] || 'Ritase';
       const priceMap: Record<string, number> = { Ritase: h.harga_ritase, Biji: h.harga_biji, M3: h.harga_volume, Harian: 0 };
-      return { harga: priceMap[sat] || 0, transport: h.harga_transport || 0 };
+      return { harga: priceMap[sat] || 0, harga_transport: h.harga_transport || 0 };
     } catch { return null; }
   };
 
   const addItem = () => {
-    setForm(f => ({ ...f, items: [...f.items, { barang_id: 0, satuan: 'Ritase', qty: 1, harga: 0, subtotal: 0 }] }));
+    setForm(f => ({ ...f, items: [...f.items, { barang_id: 0, satuan: 'Ritase', qty: 1, harga: 0, harga_transport: 0, subtotal: 0 }] }));
   };
 
   const updateItem = async (idx: number, field: string, value: any) => {
     setForm(f => {
       const items = [...f.items];
       items[idx] = { ...items[idx], [field]: value };
-      // Recalculate subtotal
       if (field === 'qty' || field === 'harga') {
         items[idx].subtotal = (items[idx].qty || 0) * (items[idx].harga || 0);
       }
@@ -137,27 +135,27 @@ export default function SuratJalanPage() {
       const price = await lookupPrice(Number(value), satuanArr);
       setForm(f => {
         const items = [...f.items];
-        items[idx] = { ...items[idx], satuan: sat, harga: price?.harga || 0, subtotal: (items[idx].qty || 0) * (price?.harga || 0) };
-        // Also set transport from lookup
-        return { ...f, items, harga_transport: price?.transport ?? f.harga_transport };
+        items[idx] = {
+          ...items[idx],
+          satuan: sat,
+          harga: price?.harga || 0,
+          harga_transport: price?.harga_transport || 0,
+          subtotal: (items[idx].qty || 0) * (price?.harga || 0),
+        };
+        return { ...f, items };
       });
     }
 
     if (field === 'satuan') {
       const brg = barangList.find((b: any) => b.id === form.items[idx]?.barang_id);
       if (brg) {
-        const price = await lookupPrice(brg.id, [value]);
-        if (price) {
-          const priceMap: Record<string, number> = { Ritase: 0, Biji: 0, M3: 0 };
-          // Need to re-lookup since we changed satuan
-          const h = await api.lookupHarga(form.pelanggan_id, form.wilayah_id, brg.id, form.proyek_id ?? undefined);
-          if (h) {
-            priceMap.Ritase = h.harga_ritase; priceMap.Biji = h.harga_biji; priceMap.M3 = h.harga_volume;
-          }
+        const h = await api.lookupHarga(form.pelanggan_id, form.wilayah_id, brg.id, form.proyek_id ?? undefined);
+        if (h) {
+          const priceMap: Record<string, number> = { Ritase: h.harga_ritase, Biji: h.harga_biji, M3: h.harga_volume, Harian: 0 };
           const newHarga = priceMap[value] || 0;
           setForm(f => {
             const items = [...f.items];
-            items[idx] = { ...items[idx], harga: newHarga, subtotal: (items[idx].qty || 0) * newHarga };
+            items[idx] = { ...items[idx], harga: newHarga, harga_transport: h.harga_transport || 0, subtotal: (items[idx].qty || 0) * newHarga };
             return { ...f, items };
           });
         }
@@ -183,7 +181,9 @@ export default function SuratJalanPage() {
     catch (e: any) { alert(e.message); }
   };
 
-  const totalItems = form.items.reduce((s, i) => s + (i.subtotal || 0), 0);
+  const totalBarang = form.items.reduce((s, i) => s + (i.subtotal || 0), 0);
+  const totalTransport = form.items.reduce((s, i) => s + ((i.qty || 0) * (i.harga_transport || 0)), 0);
+  const totalAll = totalBarang + totalTransport;
   const filteredProyek = proyekList.filter((p: any) =>
     (!form.pelanggan_id || p.pelanggan_id === form.pelanggan_id) &&
     (!form.wilayah_id || p.wilayah_id === form.wilayah_id)
@@ -257,7 +257,6 @@ export default function SuratJalanPage() {
               <div><span className="text-slate-500">Wilayah:</span> <span className="text-slate-200 ml-1">{detailModal.wilayah_nama}</span></div>
               <div><span className="text-slate-500">Sopir:</span> <span className="text-slate-200 ml-1">{detailModal.sopir_nama}</span></div>
               <div><span className="text-slate-500">No. Polisi:</span> <span className="text-slate-200 ml-1 font-mono">{detailModal.no_polisi}</span></div>
-              <div><span className="text-slate-500">Transport:</span> <span className="text-amber-400 ml-1">{fmt(detailModal.harga_transport)}</span></div>
             </div>
             {detailModal.items && detailModal.items.length > 0 && (
               <table className="w-full text-sm border-t border-slate-700/50">
@@ -265,7 +264,8 @@ export default function SuratJalanPage() {
                   <th className="text-left px-3 py-2">Barang</th>
                   <th className="text-left px-3 py-2">Satuan</th>
                   <th className="text-right px-3 py-2">Qty</th>
-                  <th className="text-right px-3 py-2">Harga</th>
+                  <th className="text-right px-3 py-2">Harga Barang</th>
+                  <th className="text-right px-3 py-2">H. Transport</th>
                   <th className="text-right px-3 py-2">Subtotal</th>
                 </tr></thead>
                 <tbody>
@@ -275,12 +275,13 @@ export default function SuratJalanPage() {
                       <td className="px-3 py-2 text-slate-400">{it.satuan}</td>
                       <td className="px-3 py-2 text-right">{it.qty}</td>
                       <td className="px-3 py-2 text-right text-slate-300">{fmt(it.harga)}</td>
-                      <td className="px-3 py-2 text-right font-medium">{fmt(it.subtotal)}</td>
+                      <td className="px-3 py-2 text-right text-blue-400">{fmt(it.harga_transport || 0)}</td>
+                      <td className="px-3 py-2 text-right font-medium">{fmt(it.qty * (it.harga + (it.harga_transport || 0)))}</td>
                     </tr>
                   ))}
                 </tbody>
                 <tfoot><tr className="border-t border-slate-600">
-                  <td colSpan={4} className="px-3 py-2 text-right font-medium text-slate-300">TOTAL</td>
+                  <td colSpan={5} className="px-3 py-2 text-right font-medium text-slate-300">TOTAL</td>
                   <td className="px-3 py-2 text-right font-bold text-amber-400">{fmt(detailModal.total_penjualan)}</td>
                 </tr></tfoot>
               </table>
@@ -341,8 +342,6 @@ export default function SuratJalanPage() {
                 {mobilList.map((m: any) => <option key={m.id} value={m.id}>{m.no_polisi} — {m.merk}</option>)}
               </select>
             </div>
-            <Input label="Harga Transport" type="number" prefix="Rp." value={form.harga_transport || ''}
-              onChange={e => setForm({ ...form, harga_transport: Number(e.target.value) })} />
           </div>
 
           {/* Items table */}
@@ -356,8 +355,9 @@ export default function SuratJalanPage() {
                 <thead><tr className="text-slate-400 border-b border-slate-700/50">
                   <th className="text-left px-2 py-2">Barang</th>
                   <th className="text-left px-2 py-2 w-24">Satuan</th>
-                  <th className="text-right px-2 py-2 w-20">Qty</th>
-                  <th className="text-right px-2 py-2 w-32">Harga</th>
+                  <th className="text-right px-2 py-2 w-16">Qty</th>
+                  <th className="text-right px-2 py-2 w-28">Harga</th>
+                  <th className="text-right px-2 py-2 w-28">H. Transport</th>
                   <th className="text-right px-2 py-2 w-32">Subtotal</th>
                   <th className="w-10"></th>
                 </tr></thead>
@@ -365,6 +365,7 @@ export default function SuratJalanPage() {
                   {form.items.map((item, idx) => {
                     const brg = barangList.find((b: any) => b.id === item.barang_id);
                     const satuanOpts = brg ? parseSatuan(brg.satuan) : ['Ritase', 'M3', 'Biji'];
+                    const itemTotal = (item.qty || 0) * ((item.harga || 0) + (item.harga_transport || 0));
                     return (
                       <tr key={idx} className="border-b border-slate-700/20">
                         <td className="px-2 py-1">
@@ -388,7 +389,11 @@ export default function SuratJalanPage() {
                           <input type="number" value={item.harga || ''} onChange={e => updateItem(idx, 'harga', Number(e.target.value))}
                             className="w-full bg-slate-800 border border-slate-700 rounded px-2 py-1.5 text-sm text-right text-slate-200 focus:outline-none focus:border-amber-500/50" />
                         </td>
-                        <td className="px-2 py-1 text-right text-slate-300 font-medium">{fmt(item.subtotal || 0)}</td>
+                        <td className="px-2 py-1">
+                          <input type="number" value={item.harga_transport || ''} onChange={e => updateItem(idx, 'harga_transport', Number(e.target.value))}
+                            className="w-full bg-slate-800 border border-slate-700 rounded px-2 py-1.5 text-sm text-right text-blue-300 focus:outline-none focus:border-amber-500/50" />
+                        </td>
+                        <td className="px-2 py-1 text-right text-slate-300 font-medium">{fmt(itemTotal)}</td>
                         <td className="px-2 py-1">
                           <button onClick={() => removeItem(idx)} className="p-1 text-slate-500 hover:text-red-400"><X size={14} /></button>
                         </td>
@@ -396,11 +401,23 @@ export default function SuratJalanPage() {
                     );
                   })}
                 </tbody>
-                <tfoot><tr className="border-t border-slate-600">
-                  <td colSpan={4} className="px-2 py-2 text-right font-medium text-slate-300">TOTAL</td>
-                  <td className="px-2 py-2 text-right font-bold text-amber-400">{fmt(totalItems)}</td>
-                  <td></td>
-                </tr></tfoot>
+                <tfoot>
+                  <tr className="border-t border-slate-700/50">
+                    <td colSpan={5} className="px-2 py-1 text-right text-xs text-slate-500">Barang</td>
+                    <td className="px-2 py-1 text-right text-sm text-slate-400">{fmt(totalBarang)}</td>
+                    <td></td>
+                  </tr>
+                  <tr>
+                    <td colSpan={5} className="px-2 py-1 text-right text-xs text-slate-500">Transport</td>
+                    <td className="px-2 py-1 text-right text-sm text-blue-400">{fmt(totalTransport)}</td>
+                    <td></td>
+                  </tr>
+                  <tr className="border-t border-slate-600">
+                    <td colSpan={5} className="px-2 py-2 text-right font-medium text-slate-300">TOTAL</td>
+                    <td className="px-2 py-2 text-right font-bold text-amber-400">{fmt(totalAll)}</td>
+                    <td></td>
+                  </tr>
+                </tfoot>
               </table>
             )}
           </div>

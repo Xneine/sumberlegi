@@ -38,7 +38,7 @@ router.put('/:id', (req, res) => {
     const { no_polisi, merk, jenis, isi_silinder, tahun_produksi, tahun_rakit, warna, no_rangka, no_mesin, nama_bpkb, perpanjangan_stnk, perpanjangan_kir, status } = req.body;
     try {
         const result = getDb().prepare(
-            'UPDATE mobil SET no_polisi=?, merk=?, jenis=?, isi_silinder=?, tahun_produksi=?, tahun_rakit=?, warna=?, no_rangka=?, no_mesin=?, nama_bpkb=?, perpanjangan_stnk=?, perpanjangan_kir=?, status=?, updated_at=datetime("now","localtime") WHERE id=?'
+            `UPDATE mobil SET no_polisi=?, merk=?, jenis=?, isi_silinder=?, tahun_produksi=?, tahun_rakit=?, warna=?, no_rangka=?, no_mesin=?, nama_bpkb=?, perpanjangan_stnk=?, perpanjangan_kir=?, status=?, updated_at=datetime('now','localtime') WHERE id=?`
         ).run(no_polisi, merk || '', jenis, isi_silinder || 0, tahun_produksi || 2000, tahun_rakit || 2000, warna || '', no_rangka || '', no_mesin || '', nama_bpkb || '', perpanjangan_stnk || '', perpanjangan_kir || '', status ?? 1, req.params.id);
         if (result.changes === 0) return res.status(404).json({ error: 'Not found' });
         res.json({ success: true });

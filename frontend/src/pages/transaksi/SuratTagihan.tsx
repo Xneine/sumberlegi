@@ -1,10 +1,11 @@
 import { useState, useEffect, useCallback } from 'react';
-import { Search, Plus, Eye, Trash2, CheckSquare, Square } from 'lucide-react';
+import { Search, Plus, Eye, Trash2, Printer, CheckSquare, Square } from 'lucide-react';
 import { api } from '../../api';
 import Modal from '../../components/ui/Modal';
 import Button from '../../components/ui/Button';
 import Input from '../../components/ui/Input';
 import { ConfirmModal } from '../../components/shared/ConfirmModal';
+import PrintTagihan from '../../components/print/PrintTagihan';
 
 interface SuratTagihan {
   id: number; no_tagihan: string; pelanggan_id: number; tanggal: string;
@@ -24,6 +25,7 @@ export default function SuratTagihanPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [detailModal, setDetailModal] = useState<SuratTagihan | null>(null);
   const [deleteItem, setDeleteItem] = useState<SuratTagihan | null>(null);
+  const [printData, setPrintData] = useState<any>(null);
 
   const [pelangganList, setPelangganList] = useState<Option[]>([]);
   const [unbilledSJ, setUnbilledSJ] = useState<SuratJalanRef[]>([]);
@@ -64,6 +66,14 @@ export default function SuratTagihanPage() {
   const openDetail = async (item: SuratTagihan) => {
     try { setDetailModal(await api.get<SuratTagihan>(api.suratTagihan, item.id)); }
     catch (e: any) { alert(e.message); }
+  };
+
+  const handlePrint = async (item: SuratTagihan) => {
+    try {
+      const detail = await api.get<any>(api.suratTagihan, item.id);
+      setPrintData(detail);
+      setTimeout(() => window.print(), 300);
+    } catch (e: any) { alert(e.message); }
   };
 
   const toggleSJ = (id: number) => {
@@ -139,6 +149,7 @@ export default function SuratTagihanPage() {
                 <td className="px-4 py-3 text-center">
                   <div className="flex items-center justify-center gap-1">
                     <button onClick={() => openDetail(item)} className="p-1.5 rounded-lg hover:bg-slate-700 text-slate-400 hover:text-blue-400"><Eye size={14} /></button>
+                    <button onClick={() => handlePrint(item)} className="p-1.5 rounded-lg hover:bg-slate-700 text-slate-400 hover:text-emerald-400" title="Print PDF"><Printer size={14} /></button>
                     <button onClick={() => setDeleteItem(item)} className="p-1.5 rounded-lg hover:bg-slate-700 text-slate-400 hover:text-red-400"><Trash2 size={14} /></button>
                   </div>
                 </td>
@@ -273,6 +284,9 @@ export default function SuratTagihanPage() {
 
       <ConfirmModal open={!!deleteItem} onClose={() => setDeleteItem(null)} onConfirm={remove}
         title="Hapus Surat Tagihan" message={`Yakin hapus "${deleteItem?.no_tagihan}"? Surat Jalan yang terkait akan kembali ke status belum ditagih.`} />
+
+      {/* Hidden print layout */}
+      {printData && <PrintTagihan data={printData} />}
     </div>
   );
 }

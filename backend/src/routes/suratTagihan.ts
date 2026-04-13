@@ -39,11 +39,11 @@ router.get('/', (req, res) => {
     res.json(db.prepare(sql).all(...params));
 });
 
-// Get single tagihan with its surat jalan
+// Get single tagihan with its surat jalan + items (for detail & print)
 router.get('/:id', (req, res) => {
     const db = getDb();
     const st = db.prepare(
-        `SELECT st.*, pel.nama as pelanggan_nama
+        `SELECT st.*, pel.nama as pelanggan_nama, pel.alamat as pelanggan_alamat, pel.kota as pelanggan_kota
      FROM surat_tagihan st
      LEFT JOIN pelanggan pel ON st.pelanggan_id = pel.id
      WHERE st.id = ?`
@@ -51,14 +51,23 @@ router.get('/:id', (req, res) => {
     if (!st) return res.status(404).json({ error: 'Not found' });
 
     const suratJalanList = db.prepare(
-        `SELECT sj.*, s.nama as sopir_nama, m.no_polisi, w.nama as wilayah_nama
+        `SELECT sj.*, s.nama as sopir_nama, m.no_polisi, w.nama as wilayah_nama, p.nama as proyek_nama
      FROM surat_jalan sj
      LEFT JOIN sopir s ON sj.sopir_id = s.id
      LEFT JOIN mobil m ON sj.mobil_id = m.id
      LEFT JOIN wilayah w ON sj.wilayah_id = w.id
+     LEFT JOIN proyek p ON sj.proyek_id = p.id
      WHERE sj.surat_tagihan_id = ?
-     ORDER BY sj.tanggal ASC`
-    ).all(st.id);
+     ORDER BY sj.wilayah_id ASC, sj.tanggal ASC`
+    ).all(st.id) as any[];
+
+    // Attach items to each SJ
+    const getItems = db.prepare(
+        `SELECT si.*, b.nama as barang_nama FROM surat_jalan_item si LEFT JOIN barang b ON si.barang_id = b.id WHERE si.surat_jalan_id = ?`
+    );
+    for (const sj of suratJalanList) {
+        sj.items = getItems.all(sj.id);
+    }
 
     res.json({ ...st, surat_jalan: suratJalanList });
 });
@@ -107,7 +116,7 @@ router.put('/:id', (req, res) => {
         // Update keterangan if provided
         if (keterangan !== undefined) {
             db.prepare(
-                'UPDATE surat_tagihan SET keterangan=?, updated_at=datetime("now","localtime") WHERE id=?'
+                `UPDATE surat_tagihan SET keterangan=?, updated_at=datetime('now','localtime') WHERE id=?`
             ).run(keterangan, req.params.id);
         }
 

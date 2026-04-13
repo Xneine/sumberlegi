@@ -167,6 +167,7 @@ function migrate(db: Database.Database) {
       satuan TEXT NOT NULL,
       qty REAL DEFAULT 0,
       harga REAL DEFAULT 0,
+      harga_transport REAL DEFAULT 0,
       subtotal REAL DEFAULT 0,
       FOREIGN KEY (surat_jalan_id) REFERENCES surat_jalan(id) ON DELETE CASCADE,
       FOREIGN KEY (barang_id) REFERENCES barang(id)
@@ -183,4 +184,10 @@ function migrate(db: Database.Database) {
       FOREIGN KEY (pelanggan_id) REFERENCES pelanggan(id)
     );
   `);
+
+  // Migration: add harga_transport to surat_jalan_item if not exists
+  const cols = db.prepare("PRAGMA table_info(surat_jalan_item)").all() as any[];
+  if (!cols.find((c: any) => c.name === 'harga_transport')) {
+    db.exec("ALTER TABLE surat_jalan_item ADD COLUMN harga_transport REAL DEFAULT 0");
+  }
 }

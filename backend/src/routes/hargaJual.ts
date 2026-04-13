@@ -71,7 +71,7 @@ router.post('/', (req, res) => {
 router.put('/:id', (req, res) => {
     const { pelanggan_id, wilayah_id, proyek_id, barang_id, harga_biji, harga_ritase, harga_volume, harga_transport } = req.body;
     const result = getDb().prepare(
-        'UPDATE harga_jual SET pelanggan_id=?, wilayah_id=?, proyek_id=?, barang_id=?, harga_biji=?, harga_ritase=?, harga_volume=?, harga_transport=?, updated_at=datetime("now","localtime") WHERE id=?'
+        `UPDATE harga_jual SET pelanggan_id=?, wilayah_id=?, proyek_id=?, barang_id=?, harga_biji=?, harga_ritase=?, harga_volume=?, harga_transport=?, updated_at=datetime('now','localtime') WHERE id=?`
     ).run(pelanggan_id, wilayah_id, proyek_id || null, barang_id, harga_biji || 0, harga_ritase || 0, harga_volume || 0, harga_transport || 0, req.params.id);
     if (result.changes === 0) return res.status(404).json({ error: 'Not found' });
     res.json({ success: true });
