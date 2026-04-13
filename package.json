@@ -1,0 +1,43 @@
+{
+  "name": "sumberlegi-erp",
+  "version": "1.0.0",
+  "description": "Sumber Legi ERP Desktop Application",
+  "main": "electron/main.cjs",
+  "private": true,
+  "scripts": {
+    "dev": "concurrently \"npm run dev:backend\" \"npm run dev:frontend\" \"npm run dev:electron\"",
+    "dev:backend": "cd backend && npm run dev",
+    "dev:frontend": "cd frontend && npm run dev",
+    "dev:electron": "sleep 3 && electron .",
+    "build:frontend": "cd frontend && npm run build",
+    "build:backend": "cd backend && npm run build",
+    "build": "npm run build:frontend && npm run build:backend",
+    "electron:start": "npm run build && electron .",
+    "electron:build": "npm run build && electron-builder --linux",
+    "postinstall": "cd backend && npm install && cd ../frontend && npm install"
+  },
+  "build": {
+    "appId": "com.sumberlegi.erp",
+    "productName": "Sumber Legi ERP",
+    "files": [
+      "electron/**/*",
+      "backend/dist/**/*",
+      "backend/public/**/*",
+      "backend/node_modules/**/*",
+      "backend/package.json"
+    ],
+    "extraResources": [],
+    "linux": {
+      "target": ["AppImage", "deb"],
+      "category": "Office"
+    },
+    "directories": {
+      "output": "release"
+    }
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "electron": "^35.2.0",
+    "electron-builder": "^26.0.12"
+  }
+}

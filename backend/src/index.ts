@@ -1,5 +1,7 @@
 import express from 'express';
 import cors from 'cors';
+import path from 'path';
+import { fileURLToPath } from 'url';
 import { getDb } from './database.js';
 import wilayahRouter from './routes/wilayah.js';
 import barangRouter from './routes/barang.js';
@@ -12,6 +14,7 @@ import hargaJualRouter from './routes/hargaJual.js';
 import suratJalanRouter from './routes/suratJalan.js';
 import suratTagihanRouter from './routes/suratTagihan.js';
 
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
 const PORT = process.env.PORT || 3001;
 
@@ -21,7 +24,7 @@ app.use(express.json());
 // Init DB on startup
 getDb();
 
-// Routes
+// API Routes
 app.use('/api/wilayah', wilayahRouter);
 app.use('/api/barang', barangRouter);
 app.use('/api/mobil', mobilRouter);
@@ -35,6 +38,15 @@ app.use('/api/surat-tagihan', suratTagihanRouter);
 
 app.get('/api/health', (_req, res) => {
     res.json({ status: 'ok', timestamp: new Date().toISOString() });
+});
+
+// Serve static frontend build (for Electron production mode)
+const publicDir = path.join(__dirname, '..', 'public');
+app.use(express.static(publicDir));
+
+// SPA fallback: serve index.html for non-API routes
+app.get('*', (_req, res) => {
+    res.sendFile(path.join(publicDir, 'index.html'));
 });
 
 app.listen(PORT, () => {
