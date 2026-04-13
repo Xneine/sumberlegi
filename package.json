@@ -52,7 +52,8 @@
     ],
     "linux": {
       "target": ["deb"],
-      "category": "Office"
+      "category": "Office",
+      "executableArgs": ["--no-sandbox"]
     },
     "win": {
       "target": ["nsis"],
