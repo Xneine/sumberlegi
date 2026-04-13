@@ -2,6 +2,10 @@
   "name": "sumberlegi-erp",
   "version": "1.0.0",
   "description": "Sumber Legi ERP Desktop Application",
+  "author": {
+    "name": "Sumber Legi",
+    "email": "admin@sumberlegi.com"
+  },
   "main": "electron/main.cjs",
   "private": true,
   "scripts": {
@@ -12,24 +16,52 @@
     "build:frontend": "cd frontend && npm run build",
     "build:backend": "cd backend && npm run build",
     "build": "npm run build:frontend && npm run build:backend",
+    "rebuild:native": "npx @electron/rebuild --module-dir backend",
     "electron:start": "npm run build && electron .",
-    "electron:build": "npm run build && electron-builder --linux",
+    "electron:build": "npm run build && npm run rebuild:native && electron-builder --linux --win",
+    "electron:build:linux": "npm run build && npm run rebuild:native && electron-builder --linux",
+    "electron:build:win": "npm run build && npm run rebuild:native && electron-builder --win",
     "postinstall": "cd backend && npm install && cd ../frontend && npm install"
   },
   "build": {
     "appId": "com.sumberlegi.erp",
     "productName": "Sumber Legi ERP",
     "files": [
-      "electron/**/*",
-      "backend/dist/**/*",
-      "backend/public/**/*",
-      "backend/node_modules/**/*",
-      "backend/package.json"
+      "electron/**/*"
     ],
-    "extraResources": [],
+    "extraFiles": [
+      {
+        "from": "backend/dist",
+        "to": "backend/dist",
+        "filter": ["**/*"]
+      },
+      {
+        "from": "backend/public",
+        "to": "backend/public",
+        "filter": ["**/*"]
+      },
+      {
+        "from": "backend/node_modules",
+        "to": "backend/node_modules",
+        "filter": ["**/*"]
+      },
+      {
+        "from": "backend/package.json",
+        "to": "backend/package.json"
+      }
+    ],
     "linux": {
-      "target": ["AppImage", "deb"],
+      "target": ["deb"],
       "category": "Office"
+    },
+    "win": {
+      "target": ["nsis"],
+      "icon": null
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": true,
+      "allowToChangeInstallationDirectory": true
     },
     "directories": {
       "output": "release"

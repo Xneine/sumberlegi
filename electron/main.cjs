@@ -14,11 +14,11 @@ let mainWindow = null;
 
 function getBackendPath() {
   if (isDev) {
-    // In dev, use tsx to run TypeScript directly
-    return null; // We'll handle dev differently
+    return null; // In dev, backend runs separately
   }
-  // In production, use the compiled JS
-  return path.join(process.resourcesPath, '..', 'backend', 'dist', 'index.js');
+  // In production, extraFiles places backend/ alongside the app executable
+  const appDir = path.dirname(app.getPath('exe'));
+  return path.join(appDir, 'backend', 'dist', 'index.js');
 }
 
 function getDbPath() {
