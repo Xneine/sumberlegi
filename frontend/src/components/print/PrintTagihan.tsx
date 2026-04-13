@@ -30,6 +30,8 @@ const PrintTagihan = forwardRef<HTMLDivElement, { data: TagihanPrintData }>(({ d
     groups[key].push(sj);
   }
 
+  const proyekEntries = Object.entries(groups);
+  const totalPages = proyekEntries.length;
   const grandTotal = data.surat_jalan.reduce((s, sj) => s + sj.total_penjualan, 0);
 
   return (
@@ -37,12 +39,23 @@ const PrintTagihan = forwardRef<HTMLDivElement, { data: TagihanPrintData }>(({ d
       <style>{`
         .print-tagihan { display: none; }
         @media print {
-          body * { visibility: hidden !important; }
-          .print-tagihan, .print-tagihan * { visibility: visible !important; }
+          body * {
+            visibility: hidden !important;
+            margin: 0 !important;
+            padding: 0 !important;
+          }
+          .print-tagihan,
+          .print-tagihan * {
+            visibility: visible !important;
+          }
           .print-tagihan {
             display: block !important;
-            position: fixed; left: 0; top: 0; width: 100%;
-            padding: 15mm 15mm;
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+            margin: 0 !important;
+            padding: 0 !important;
             font-family: 'Courier New', monospace;
             font-size: 10px;
             color: #000;
@@ -50,46 +63,68 @@ const PrintTagihan = forwardRef<HTMLDivElement, { data: TagihanPrintData }>(({ d
             z-index: 99999;
           }
           @page { size: A4 landscape; margin: 0; }
+          .print-page {
+            position: relative;
+            page-break-after: always;
+            padding: 12mm 15mm 18mm 15mm !important;
+            margin: 0 !important;
+            box-sizing: border-box;
+          }
+          .print-page:last-child {
+            page-break-after: auto;
+          }
+          .page-footer {
+            position: absolute;
+            bottom: 12mm;
+            left: 15mm;
+            right: 15mm;
+            display: flex !important;
+            justify-content: space-between;
+            font-size: 10px;
+          }
         }
       `}</style>
 
-      {/* Header */}
-      <div style={{ textAlign: 'center', marginBottom: 8, borderBottom: '2px solid #000', paddingBottom: 6 }}>
-        <h1 style={{ fontSize: 18, fontWeight: 'bold', margin: 0 }}>TAGIHAN - SUMBER LEGI</h1>
-      </div>
-
-      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 12 }}>
-        <div>
-          <table style={{ fontSize: 11 }}>
-            <tbody>
-              <tr><td>Tagihan</td><td style={{ padding: '0 8px' }}>:</td><td>{data.tanggal}</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <div style={{ border: '1px solid #000', padding: '4px 12px' }}>
-          <table style={{ fontSize: 11 }}>
-            <tbody>
-              <tr><td>Nama Pelanggan</td><td style={{ padding: '0 8px' }}>:</td><td style={{ fontWeight: 'bold' }}>{data.pelanggan_nama}</td></tr>
-              <tr><td>Alamat</td><td style={{ padding: '0 8px' }}>:</td><td>{data.pelanggan_alamat || data.pelanggan_kota || '-'}</td></tr>
-              <tr><td>No. Surat Tagihan</td><td style={{ padding: '0 8px' }}>:</td><td style={{ fontWeight: 'bold' }}>{data.no_tagihan}</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <div style={{ textAlign: 'center', marginBottom: 12 }}>
-        <span style={{ fontWeight: 'bold' }}>Jumlah Tagihan : Rp.</span>
-        <span style={{ fontWeight: 'bold', marginLeft: 12, fontSize: 14 }}>{fmt(grandTotal)}</span>
-      </div>
-
-      {/* Items grouped by proyek */}
-      {Object.entries(groups).map(([proyek, sjList]) => {
+      {/* One page per proyek */}
+      {proyekEntries.map(([proyek, sjList], pageIdx) => {
         const groupTotal = sjList.reduce((s, sj) => s + sj.total_penjualan, 0);
         return (
-          <div key={proyek} style={{ marginBottom: 16 }}>
+          <div key={pageIdx} className="print-page">
+            {/* Header */}
+            <div style={{ textAlign: 'center', marginBottom: 8, borderBottom: '2px solid #000', paddingBottom: 6 }}>
+              <h1 style={{ fontSize: 18, fontWeight: 'bold', margin: 0 }}>TAGIHAN - SUMBER LEGI</h1>
+            </div>
+
+            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
+              <div>
+                <table style={{ fontSize: 11 }}>
+                  <tbody>
+                    <tr><td>Tagihan</td><td style={{ padding: '0 8px' }}>:</td><td>{data.tanggal}</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div style={{ border: '1px solid #000', padding: '4px 12px' }}>
+                <table style={{ fontSize: 11 }}>
+                  <tbody>
+                    <tr><td>Nama Pelanggan</td><td style={{ padding: '0 8px' }}>:</td><td style={{ fontWeight: 'bold' }}>{data.pelanggan_nama}</td></tr>
+                    <tr><td>Alamat</td><td style={{ padding: '0 8px' }}>:</td><td>{data.pelanggan_alamat || data.pelanggan_kota || '-'}</td></tr>
+                    <tr><td>No. Surat Tagihan</td><td style={{ padding: '0 8px' }}>:</td><td style={{ fontWeight: 'bold' }}>{data.no_tagihan}</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            {/* Jumlah Tagihan = grand total (shown on every page) */}
+            <div style={{ textAlign: 'center', marginBottom: 10 }}>
+              <span style={{ fontWeight: 'bold' }}>Jumlah Tagihan : Rp.</span>
+              <span style={{ fontWeight: 'bold', marginLeft: 12, fontSize: 13 }}>{fmt(grandTotal)}</span>
+            </div>
+
+            {/* Proyek section */}
             <div style={{ fontWeight: 'bold', marginBottom: 4, borderBottom: '1px solid #000', paddingBottom: 2 }}>
               Proyek : {proyek}
             </div>
+
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 10 }}>
               <thead>
                 <tr style={{ borderBottom: '1px solid #000' }}>
@@ -98,9 +133,8 @@ const PrintTagihan = forwardRef<HTMLDivElement, { data: TagihanPrintData }>(({ d
                   <th style={{ textAlign: 'left', padding: '2px 4px' }}>Nopol</th>
                   <th style={{ textAlign: 'left', padding: '2px 4px' }}>Nama Barang</th>
                   <th style={{ textAlign: 'right', padding: '2px 4px' }}>Qty</th>
+                  <th style={{ textAlign: 'right', padding: '2px 4px' }}>Harga (Rp.)</th>
                   <th style={{ textAlign: 'center', padding: '2px 4px' }}>Satuan</th>
-                  <th style={{ textAlign: 'right', padding: '2px 4px' }}>H. Barang</th>
-                  <th style={{ textAlign: 'right', padding: '2px 4px' }}>H. Transport</th>
                   <th style={{ textAlign: 'right', padding: '2px 4px' }}>Subtotal</th>
                 </tr>
               </thead>
@@ -113,7 +147,7 @@ const PrintTagihan = forwardRef<HTMLDivElement, { data: TagihanPrintData }>(({ d
                         <td style={{ padding: '1px 4px' }}>{fmtDate(sj.tanggal)}</td>
                         <td style={{ padding: '1px 4px' }}>{sj.no_surat_jalan}</td>
                         <td style={{ padding: '1px 4px' }}>{sj.no_polisi}</td>
-                        <td colSpan={6} style={{ padding: '1px 4px', color: '#666' }}>-</td>
+                        <td colSpan={5} style={{ padding: '1px 4px', color: '#666' }}>-</td>
                       </tr>
                     );
                   }
@@ -130,9 +164,8 @@ const PrintTagihan = forwardRef<HTMLDivElement, { data: TagihanPrintData }>(({ d
                         )}
                         <td style={{ padding: '1px 4px' }}>{item.barang_nama}</td>
                         <td style={{ padding: '1px 4px', textAlign: 'right' }}>{fmt(item.qty)}</td>
+                        <td style={{ padding: '1px 4px', textAlign: 'right' }}>{fmt(item.harga + (item.harga_transport || 0))}</td>
                         <td style={{ padding: '1px 4px', textAlign: 'center' }}>{item.satuan}</td>
-                        <td style={{ padding: '1px 4px', textAlign: 'right' }}>{fmt(item.harga)}</td>
-                        <td style={{ padding: '1px 4px', textAlign: 'right' }}>{fmt(item.harga_transport || 0)}</td>
                         <td style={{ padding: '1px 4px', textAlign: 'right' }}>{fmt(itemTotal)}</td>
                       </tr>
                     );
@@ -141,12 +174,18 @@ const PrintTagihan = forwardRef<HTMLDivElement, { data: TagihanPrintData }>(({ d
               </tbody>
               <tfoot>
                 <tr style={{ borderTop: '1px solid #000' }}>
-                  <td colSpan={7}></td>
+                  <td colSpan={6}></td>
                   <td style={{ padding: '2px 4px', textAlign: 'right', fontWeight: 'bold' }}>Total Proyek : Rp.</td>
                   <td style={{ padding: '2px 4px', textAlign: 'right', fontWeight: 'bold' }}>{fmt(groupTotal)}</td>
                 </tr>
               </tfoot>
             </table>
+
+            {/* Page footer */}
+            <div className="page-footer">
+              <span>Halaman</span>
+              <span>{pageIdx + 1} dari {totalPages}</span>
+            </div>
           </div>
         );
       })}
