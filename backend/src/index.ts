@@ -13,6 +13,7 @@ import sparepartRouter from './routes/sparepart.js';
 import hargaJualRouter from './routes/hargaJual.js';
 import suratJalanRouter from './routes/suratJalan.js';
 import suratTagihanRouter from './routes/suratTagihan.js';
+import systemRouter from './routes/system.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
@@ -35,6 +36,7 @@ app.use('/api/sparepart', sparepartRouter);
 app.use('/api/harga-jual', hargaJualRouter);
 app.use('/api/surat-jalan', suratJalanRouter);
 app.use('/api/surat-tagihan', suratTagihanRouter);
+app.use('/api/system', systemRouter);
 
 app.get('/api/health', (_req, res) => {
     res.json({ status: 'ok', timestamp: new Date().toISOString() });

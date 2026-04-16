@@ -1,4 +1,4 @@
-const API_BASE = import.meta.env.VITE_API_URL || `${window.location.origin}/api`;
+export const API_BASE = import.meta.env.VITE_API_URL || `${window.location.origin}/api`;
 
 async function request<T>(endpoint: string, options?: RequestInit): Promise<T> {
     const res = await fetch(`${API_BASE}${endpoint}`, {
@@ -44,5 +44,40 @@ export const api = {
         });
         if (proyek_id) params.set('proyek_id', String(proyek_id));
         return request<any>(`/harga-jual/lookup?${params}`);
+    },
+
+    system: {
+        backup: async () => {
+            const res = await fetch(`${API_BASE}/system/backup`);
+            if (!res.ok) {
+                const message = await res.text().catch(() => res.statusText);
+                throw new Error(message || 'Gagal membuat backup database');
+            }
+
+            const contentDisposition = res.headers.get('content-disposition') || '';
+            const filenameMatch = contentDisposition.match(/filename\*=UTF-8''([^;]+)|filename="?([^";]+)"?/i);
+            const filename = decodeURIComponent(filenameMatch?.[1] || filenameMatch?.[2] || 'sumberlegi_backup.db');
+
+            return {
+                blob: await res.blob(),
+                filename,
+            };
+        },
+        restore: async (databaseFile: File) => {
+            const res = await fetch(`${API_BASE}/system/restore`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/octet-stream',
+                },
+                body: databaseFile,
+            });
+
+            if (!res.ok) {
+                const message = await res.text().catch(() => res.statusText);
+                throw new Error(message || 'Gagal merestore database');
+            }
+
+            return res.json() as Promise<{ success: boolean; message: string }>;
+        },
     },
 };
