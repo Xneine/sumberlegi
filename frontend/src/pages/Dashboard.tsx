@@ -33,20 +33,20 @@ export default function Dashboard() {
       <h1 className="text-2xl font-bold mb-6">Dashboard</h1>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
         {cards.map(c => (
-          <div key={c.label} className="bg-slate-800/50 border border-slate-700/50 rounded-xl p-5 flex items-center gap-4">
+          <div key={c.label} className="bg-white border border-gray-200 rounded-xl dark:bg-slate-800/50 dark:border-slate-700/50 p-5 flex items-center gap-4">
             <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${c.color} flex items-center justify-center`}>
               <c.icon size={22} className="text-white" />
             </div>
             <div>
-              <p className="text-2xl font-bold text-white">{c.value}</p>
-              <p className="text-xs text-slate-500">{c.label}</p>
+              <p className="text-2xl font-bold text-gray-900 dark:text-white">{c.value}</p>
+              <p className="text-xs text-gray-500 dark:text-slate-500">{c.label}</p>
             </div>
           </div>
         ))}
       </div>
-      <div className="bg-slate-800/50 border border-slate-700/50 rounded-xl p-6">
-        <h2 className="text-lg font-semibold text-slate-200 mb-2">Selamat Datang</h2>
-        <p className="text-sm text-slate-400">
+      <div className="bg-white border border-gray-200 rounded-xl dark:bg-slate-800/50 dark:border-slate-700/50 p-6">
+        <h2 className="text-lg font-semibold text-gray-800 dark:text-slate-200 mb-2">Selamat Datang</h2>
+        <p className="text-sm text-gray-500 dark:text-slate-400">
           Gunakan menu <span className="text-amber-400 font-medium">Master</span> untuk mengelola data barang, mobil, pelanggan, dsb.
           Gunakan menu <span className="text-amber-400 font-medium">Transaksi</span> untuk membuat surat jalan dan surat tagihan.
         </p>

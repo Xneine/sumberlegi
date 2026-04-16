@@ -42,7 +42,7 @@ export function ConfirmModal({
         <div className="flex-shrink-0 w-10 h-10 rounded-full bg-red-500/20 flex items-center justify-center">
           <AlertTriangle size={20} className="text-red-400" />
         </div>
-        <p className="text-sm text-slate-300 pt-2">{message}</p>
+        <p className="text-sm text-gray-600 dark:text-slate-300 pt-2">{message}</p>
       </div>
     </Modal>
   );

@@ -31,17 +31,17 @@ export default function Input({
 
   const baseInput = `w-full rounded-lg border transition-colors focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent ${sizes[size]}`;
   const requiredStyle = required
-    ? 'bg-amber-400/20 border-amber-400/40 text-white placeholder:text-amber-200/50'
-    : 'bg-slate-700 border-slate-600 text-white placeholder:text-slate-400';
+    ? 'bg-amber-400/20 border-amber-400/40 text-gray-800 dark:text-white placeholder:text-amber-600/50 dark:placeholder:text-amber-200/50'
+    : 'bg-gray-100 border-gray-300 text-gray-800 placeholder:text-gray-400 dark:bg-slate-700 dark:border-slate-600 dark:text-white dark:placeholder:text-slate-400';
   const errorStyle = error ? 'border-red-500 focus:ring-red-500' : '';
 
   if (as === 'textarea') {
     return (
       <div className={`space-y-1 ${className}`}>
         {label && (
-          <label className="block text-sm font-medium text-slate-300">
+          <label className="block text-sm font-medium text-gray-600 dark:text-slate-300">
             {label}
-            {required && <span className="text-amber-400 ml-1">*</span>}
+            {required && <span className="text-amber-500 dark:text-amber-400 ml-1">*</span>}
           </label>
         )}
         <textarea
@@ -58,14 +58,14 @@ export default function Input({
   return (
     <div className={`space-y-1 ${className}`}>
       {label && (
-        <label className="block text-sm font-medium text-slate-300">
+        <label className="block text-sm font-medium text-gray-600 dark:text-slate-300">
           {label}
-          {required && <span className="text-amber-400 ml-1">*</span>}
+          {required && <span className="text-amber-500 dark:text-amber-400 ml-1">*</span>}
         </label>
       )}
       <div className="relative">
         {prefix && (
-          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-slate-400 font-medium">
+          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-gray-400 dark:text-slate-400 font-medium">
             {prefix}
           </span>
         )}
@@ -79,7 +79,7 @@ export default function Input({
           <button
             type="button"
             onClick={onClear}
-            className="absolute right-2 top-1/2 -translate-y-1/2 p-0.5 rounded-full text-slate-400 hover:text-white hover:bg-slate-600 cursor-pointer"
+            className="absolute right-2 top-1/2 -translate-y-1/2 p-0.5 rounded-full text-gray-400 hover:text-gray-700 hover:bg-gray-200 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-600 cursor-pointer"
           >
             <X size={14} />
           </button>
@@ -100,10 +100,10 @@ export function Textarea({ label, error, className = '', ...props }: TextareaPro
   return (
     <div className={`space-y-1 ${className}`}>
       {label && (
-        <label className="block text-sm font-medium text-slate-300">{label}</label>
+        <label className="block text-sm font-medium text-gray-600 dark:text-slate-300">{label}</label>
       )}
       <textarea
-        className="w-full px-3 py-2 text-sm rounded-lg bg-slate-700 border border-slate-600 text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent resize-none"
+        className="w-full px-3 py-2 text-sm rounded-lg bg-gray-100 border border-gray-300 text-gray-800 placeholder:text-gray-400 dark:bg-slate-700 dark:border-slate-600 dark:text-white dark:placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent resize-none"
         rows={3}
         {...props}
       />
