@@ -1,7 +1,7 @@
 const { app, BrowserWindow } = require('electron');
-const { fork } = require('child_process');
 const path = require('path');
 const http = require('http');
+const { pathToFileURL } = require('url');
 
 // Linux sandbox fix
 app.commandLine.appendSwitch('no-sandbox');
@@ -9,71 +9,71 @@ app.commandLine.appendSwitch('no-sandbox');
 const PORT = 3001;
 const isDev = !app.isPackaged;
 
-let backendProcess = null;
 let mainWindow = null;
-
-function getBackendPath() {
-  if (isDev) {
-    return null; // In dev, backend runs separately
-  }
-  // In production, extraFiles places backend/ alongside the app executable
-  const appDir = path.dirname(app.getPath('exe'));
-  return path.join(appDir, 'backend', 'dist', 'index.js');
-}
 
 function getDbPath() {
   if (isDev) {
     return path.join(__dirname, '..', 'backend', 'data');
   }
-  // In production, store DB in user data directory
   return path.join(app.getPath('userData'), 'data');
 }
 
-function startBackend() {
-  return new Promise((resolve, reject) => {
-    const dbPath = getDbPath();
-    const env = {
-      ...process.env,
-      PORT: String(PORT),
-      DB_DIR: dbPath,
-      NODE_ENV: isDev ? 'development' : 'production',
-    };
-
-    if (isDev) {
-      // In dev mode, backend is already running via concurrently
-      // Just wait for it to be ready
-      waitForServer(resolve, reject, 30);
-      return;
-    }
-
-    // Production: fork the backend
-    const backendPath = getBackendPath();
-    backendProcess = fork(backendPath, [], { env, silent: false });
-
-    backendProcess.on('error', (err) => {
-      console.error('Backend failed to start:', err);
-      reject(err);
-    });
-
-    // Wait for server to be ready
-    waitForServer(resolve, reject, 30);
-  });
+function getPublicDir() {
+  if (isDev) {
+    return path.join(__dirname, '..', 'backend', 'public');
+  }
+  // In production, backend/public is inside the asar
+  return path.join(app.getAppPath(), 'backend', 'public');
 }
 
-function waitForServer(resolve, reject, retriesLeft) {
-  if (retriesLeft <= 0) {
-    reject(new Error('Backend server did not start in time'));
-    return;
+function getBackendEntry() {
+  if (isDev) {
+    return null;
+  }
+  return path.join(app.getAppPath(), 'backend', 'dist', 'index.js');
+}
+
+async function startBackend() {
+  if (isDev) {
+    // In dev mode, backend is already running via `npm run dev:backend`
+    return waitForServer(30);
   }
 
-  http.get(`http://localhost:${PORT}/api/health`, (res) => {
-    if (res.statusCode === 200) {
-      resolve();
-    } else {
-      setTimeout(() => waitForServer(resolve, reject, retriesLeft - 1), 500);
+  // Set env vars before importing backend
+  process.env.PORT = String(PORT);
+  process.env.DB_DIR = getDbPath();
+  process.env.PUBLIC_DIR = getPublicDir();
+  process.env.NODE_ENV = 'production';
+
+  // Dynamic import of the backend ESM module — runs Express in same process
+  const backendPath = getBackendEntry();
+  const backendURL = pathToFileURL(backendPath).href;
+  await import(backendURL);
+
+  // Wait for server to be ready
+  return waitForServer(30);
+}
+
+function waitForServer(retriesLeft) {
+  return new Promise((resolve, reject) => {
+    function check() {
+      if (retriesLeft <= 0) {
+        reject(new Error('Backend server did not start in time'));
+        return;
+      }
+      http.get(`http://localhost:${PORT}/api/health`, (res) => {
+        if (res.statusCode === 200) {
+          resolve();
+        } else {
+          retriesLeft--;
+          setTimeout(check, 500);
+        }
+      }).on('error', () => {
+        retriesLeft--;
+        setTimeout(check, 500);
+      });
     }
-  }).on('error', () => {
-    setTimeout(() => waitForServer(resolve, reject, retriesLeft - 1), 500);
+    check();
   });
 }
 
@@ -110,14 +110,5 @@ app.whenReady().then(async () => {
 });
 
 app.on('window-all-closed', () => {
-  if (backendProcess) {
-    backendProcess.kill();
-  }
   app.quit();
-});
-
-app.on('before-quit', () => {
-  if (backendProcess) {
-    backendProcess.kill();
-  }
 });

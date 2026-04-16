@@ -41,7 +41,7 @@ app.get('/api/health', (_req, res) => {
 });
 
 // Serve static frontend build (for Electron production mode)
-const publicDir = path.join(__dirname, '..', 'public');
+const publicDir = process.env.PUBLIC_DIR || path.join(__dirname, '..', 'public');
 app.use(express.static(publicDir));
 
 // SPA fallback: serve index.html for non-API routes
