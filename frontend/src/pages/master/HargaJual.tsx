@@ -114,20 +114,20 @@ export default function HargaJualPage() {
       <div className="flex items-center gap-3 mb-4">
         <Filter size={16} className="text-slate-500" />
         <select value={fPelanggan} onChange={e => setFPelanggan(e.target.value)}
-          className="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-amber-500/50">
+          className="bg-gray-100 border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-700 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-200 focus:outline-none focus:border-amber-500/50">
           <option value="">Semua Pelanggan</option>
           {pelangganList.map(p => <option key={p.id} value={p.id}>{p.nama}</option>)}
         </select>
         <select value={fWilayah} onChange={e => setFWilayah(e.target.value)}
-          className="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-amber-500/50">
+          className="bg-gray-100 border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-700 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-200 focus:outline-none focus:border-amber-500/50">
           <option value="">Semua Wilayah</option>
           {wilayahList.map(w => <option key={w.id} value={w.id}>{w.nama}</option>)}
         </select>
       </div>
 
-      <div className="bg-slate-800/50 border border-slate-700/50 rounded-xl overflow-hidden">
+      <div className="bg-white border border-gray-200 rounded-xl dark:bg-slate-800/50 dark:border-slate-700/50 overflow-hidden">
         <table className="w-full text-sm">
-          <thead><tr className="border-b border-slate-700/50 text-slate-400">
+          <thead><tr className="border-b border-gray-200 text-gray-400 dark:border-slate-700/50 dark:text-slate-400">
             <th className="text-left px-4 py-3 font-medium">Pelanggan</th>
             <th className="text-left px-4 py-3 font-medium">Wilayah</th>
             <th className="text-left px-4 py-3 font-medium">Proyek</th>
@@ -144,22 +144,22 @@ export default function HargaJualPage() {
             ) : data.length === 0 ? (
               <tr><td colSpan={9} className="px-4 py-8 text-center text-slate-500">Tidak ada data. Tambah harga jual baru.</td></tr>
             ) : data.map(item => (
-              <tr key={item.id} className="border-b border-slate-700/30 hover:bg-slate-700/20">
+              <tr key={item.id} className="border-b border-gray-100 hover:bg-gray-50 dark:border-slate-700/30 dark:hover:bg-slate-700/20">
                 <td className="px-4 py-3 font-medium">{item.pelanggan_nama}</td>
                 <td className="px-4 py-3 text-slate-400">{item.wilayah_nama}</td>
                 <td className="px-4 py-3 text-slate-400">{item.proyek_nama || '-'}</td>
                 <td className="px-4 py-3">
-                  <span className="text-slate-200">{item.barang_nama}</span>
-                  <span className="ml-1.5 text-xs text-slate-500">{item.barang_jenis}</span>
+                  <span className="text-gray-800 dark:text-slate-200">{item.barang_nama}</span>
+                  <span className="ml-1.5 text-xs text-gray-400 dark:text-slate-500">{item.barang_jenis}</span>
                 </td>
-                <td className="px-4 py-3 text-right text-slate-300">{fmt(item.harga_ritase)}</td>
-                <td className="px-4 py-3 text-right text-slate-300">{fmt(item.harga_biji)}</td>
-                <td className="px-4 py-3 text-right text-slate-300">{fmt(item.harga_volume)}</td>
+                <td className="px-4 py-3 text-right text-gray-600 dark:text-slate-300">{fmt(item.harga_ritase)}</td>
+                <td className="px-4 py-3 text-right text-gray-600 dark:text-slate-300">{fmt(item.harga_biji)}</td>
+                <td className="px-4 py-3 text-right text-gray-600 dark:text-slate-300">{fmt(item.harga_volume)}</td>
                 <td className="px-4 py-3 text-right text-amber-400">{fmt(item.harga_transport)}</td>
                 <td className="px-4 py-3 text-center">
                   <div className="flex items-center justify-center gap-1">
-                    <button onClick={() => openEdit(item)} className="p-1.5 rounded-lg hover:bg-slate-700 text-slate-400 hover:text-amber-400"><Pencil size={14} /></button>
-                    <button onClick={() => setDeleteItem(item)} className="p-1.5 rounded-lg hover:bg-slate-700 text-slate-400 hover:text-red-400"><Trash2 size={14} /></button>
+                    <button onClick={() => openEdit(item)} className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-amber-500 dark:hover:bg-slate-700 dark:text-slate-400 dark:hover:text-amber-400"><Pencil size={14} /></button>
+                    <button onClick={() => setDeleteItem(item)} className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-red-500 dark:hover:bg-slate-700 dark:text-slate-400 dark:hover:text-red-400"><Trash2 size={14} /></button>
                   </div>
                 </td>
               </tr>
@@ -173,17 +173,17 @@ export default function HargaJualPage() {
         <div className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-slate-300 mb-1">Pelanggan <span className="text-amber-400">*</span></label>
+              <label className="block text-sm font-medium text-gray-600 dark:text-slate-300 mb-1">Pelanggan <span className="text-amber-400">*</span></label>
               <select value={form.pelanggan_id} onChange={e => setForm({ ...form, pelanggan_id: Number(e.target.value), proyek_id: null })}
-                className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-amber-500/50">
+                className="w-full bg-gray-100 border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-700 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-200 focus:outline-none focus:border-amber-500/50">
                 <option value={0}>-- Pilih Pelanggan --</option>
                 {pelangganList.map(p => <option key={p.id} value={p.id}>{p.nama}</option>)}
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-slate-300 mb-1">Wilayah <span className="text-amber-400">*</span></label>
+              <label className="block text-sm font-medium text-gray-600 dark:text-slate-300 mb-1">Wilayah <span className="text-amber-400">*</span></label>
               <select value={form.wilayah_id} onChange={e => setForm({ ...form, wilayah_id: Number(e.target.value), proyek_id: null })}
-                className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-amber-500/50">
+                className="w-full bg-gray-100 border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-700 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-200 focus:outline-none focus:border-amber-500/50">
                 <option value={0}>-- Pilih Wilayah --</option>
                 {wilayahList.map(w => <option key={w.id} value={w.id}>{w.nama}</option>)}
               </select>
@@ -192,17 +192,17 @@ export default function HargaJualPage() {
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-slate-300 mb-1">Proyek</label>
+              <label className="block text-sm font-medium text-gray-600 dark:text-slate-300 mb-1">Proyek</label>
               <select value={form.proyek_id ?? ''} onChange={e => setForm({ ...form, proyek_id: e.target.value ? Number(e.target.value) : null })}
-                className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-amber-500/50">
+                className="w-full bg-gray-100 border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-700 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-200 focus:outline-none focus:border-amber-500/50">
                 <option value="">-- Semua Proyek --</option>
                 {filteredProyek.map(p => <option key={p.id} value={p.id}>{p.nama}</option>)}
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-slate-300 mb-1">Barang <span className="text-amber-400">*</span></label>
+              <label className="block text-sm font-medium text-gray-600 dark:text-slate-300 mb-1">Barang <span className="text-amber-400">*</span></label>
               <select value={form.barang_id} onChange={e => setForm({ ...form, barang_id: Number(e.target.value) })}
-                className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-amber-500/50">
+                className="w-full bg-gray-100 border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-700 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-200 focus:outline-none focus:border-amber-500/50">
                 <option value={0}>-- Pilih Barang --</option>
                 {barangList.map(b => <option key={b.id} value={b.id}>{b.nama}</option>)}
               </select>
@@ -210,8 +210,8 @@ export default function HargaJualPage() {
           </div>
 
           {/* Price fields — shown based on barang satuan */}
-          <div className="border-t border-slate-700/50 pt-4">
-            <h4 className="text-sm font-medium text-slate-400 mb-3">Harga Jual</h4>
+          <div className="border-t border-gray-200 dark:border-slate-700/50 pt-4">
+            <h4 className="text-sm font-medium text-gray-500 dark:text-slate-400 mb-3">Harga Jual</h4>
             <div className="grid grid-cols-2 gap-4">
               {(satuanArray.length === 0 || satuanArray.includes('Ritase')) && (
                 <Input label="Harga per Ritase" type="number" prefix="Rp." value={form.harga_ritase || ''} onChange={e => setForm({ ...form, harga_ritase: Number(e.target.value) })} />

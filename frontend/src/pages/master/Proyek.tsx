@@ -79,12 +79,12 @@ export default function ProyekPage() {
       <div className="relative mb-4 max-w-sm">
         <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
         <input type="text" placeholder="Cari proyek..." value={search} onChange={e => setSearch(e.target.value)}
-          className="w-full pl-9 pr-4 py-2 bg-slate-800 border border-slate-700 rounded-lg text-sm text-slate-200 placeholder:text-slate-500 focus:outline-none focus:border-amber-500/50" />
+          className="w-full pl-9 pr-4 py-2 bg-gray-100 border border-gray-300 rounded-lg text-sm text-gray-700 placeholder:text-gray-400 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-200 dark:placeholder:text-slate-500 focus:outline-none focus:border-amber-500/50" />
       </div>
 
-      <div className="bg-slate-800/50 border border-slate-700/50 rounded-xl overflow-hidden">
+      <div className="bg-white border border-gray-200 rounded-xl dark:bg-slate-800/50 dark:border-slate-700/50 overflow-hidden">
         <table className="w-full text-sm">
-          <thead><tr className="border-b border-slate-700/50 text-slate-400">
+          <thead><tr className="border-b border-gray-200 text-gray-400 dark:border-slate-700/50 dark:text-slate-400">
             <th className="text-left px-4 py-3 font-medium">Nama Proyek</th>
             <th className="text-left px-4 py-3 font-medium">Pelanggan</th>
             <th className="text-left px-4 py-3 font-medium">Wilayah</th>
@@ -98,7 +98,7 @@ export default function ProyekPage() {
             ) : data.length === 0 ? (
               <tr><td colSpan={6} className="px-4 py-8 text-center text-slate-500">Tidak ada data</td></tr>
             ) : data.map(item => (
-              <tr key={item.id} className="border-b border-slate-700/30 hover:bg-slate-700/20">
+              <tr key={item.id} className="border-b border-gray-100 hover:bg-gray-50 dark:border-slate-700/30 dark:hover:bg-slate-700/20">
                 <td className="px-4 py-3 font-medium">{item.nama}</td>
                 <td className="px-4 py-3 text-slate-400">{item.pelanggan_nama}</td>
                 <td className="px-4 py-3 text-slate-400">{item.wilayah_nama}</td>
@@ -110,8 +110,8 @@ export default function ProyekPage() {
                 </td>
                 <td className="px-4 py-3 text-center">
                   <div className="flex items-center justify-center gap-1">
-                    <button onClick={() => openEdit(item)} className="p-1.5 rounded-lg hover:bg-slate-700 text-slate-400 hover:text-amber-400"><Pencil size={14} /></button>
-                    <button onClick={() => setDeleteItem(item)} className="p-1.5 rounded-lg hover:bg-slate-700 text-slate-400 hover:text-red-400"><Trash2 size={14} /></button>
+                    <button onClick={() => openEdit(item)} className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-amber-500 dark:hover:bg-slate-700 dark:text-slate-400 dark:hover:text-amber-400"><Pencil size={14} /></button>
+                    <button onClick={() => setDeleteItem(item)} className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-red-500 dark:hover:bg-slate-700 dark:text-slate-400 dark:hover:text-red-400"><Trash2 size={14} /></button>
                   </div>
                 </td>
               </tr>
@@ -125,17 +125,17 @@ export default function ProyekPage() {
           <Input label="Nama Proyek" required value={form.nama} onChange={e => setForm({ ...form, nama: e.target.value })} />
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-slate-300 mb-1">Pelanggan <span className="text-amber-400">*</span></label>
+              <label className="block text-sm font-medium text-gray-600 dark:text-slate-300 mb-1">Pelanggan <span className="text-amber-400">*</span></label>
               <select value={form.pelanggan_id} onChange={e => setForm({ ...form, pelanggan_id: Number(e.target.value) })}
-                className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-amber-500/50">
+                className="w-full bg-gray-100 border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-700 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-200 focus:outline-none focus:border-amber-500/50">
                 <option value={0}>-- Pilih Pelanggan --</option>
                 {pelangganList.map(p => <option key={p.id} value={p.id}>{p.nama}</option>)}
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-slate-300 mb-1">Wilayah <span className="text-amber-400">*</span></label>
+              <label className="block text-sm font-medium text-gray-600 dark:text-slate-300 mb-1">Wilayah <span className="text-amber-400">*</span></label>
               <select value={form.wilayah_id} onChange={e => setForm({ ...form, wilayah_id: Number(e.target.value) })}
-                className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-amber-500/50">
+                className="w-full bg-gray-100 border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-700 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-200 focus:outline-none focus:border-amber-500/50">
                 <option value={0}>-- Pilih Wilayah --</option>
                 {wilayahList.map(w => <option key={w.id} value={w.id}>{w.nama}</option>)}
               </select>
@@ -147,7 +147,7 @@ export default function ProyekPage() {
           </div>
           <Input label="Alamat Proyek" value={form.alamat_proyek} onChange={e => setForm({ ...form, alamat_proyek: e.target.value })} />
           <Input label="Keterangan" value={form.keterangan} onChange={e => setForm({ ...form, keterangan: e.target.value })} as="textarea" />
-          <label className="flex items-center gap-2 text-sm text-slate-300">
+          <label className="flex items-center gap-2 text-sm text-gray-600 dark:text-slate-300">
             <input type="checkbox" checked={!!form.status} onChange={e => setForm({ ...form, status: e.target.checked ? 1 : 0 })} className="accent-amber-500" />
             Aktif
           </label>

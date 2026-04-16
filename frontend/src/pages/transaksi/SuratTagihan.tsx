@@ -119,12 +119,12 @@ export default function SuratTagihanPage() {
       <div className="relative mb-4 max-w-sm">
         <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
         <input type="text" placeholder="Cari no. tagihan / pelanggan..." value={search} onChange={e => setSearch(e.target.value)}
-          className="w-full pl-9 pr-4 py-2 bg-slate-800 border border-slate-700 rounded-lg text-sm text-slate-200 placeholder:text-slate-500 focus:outline-none focus:border-amber-500/50" />
+          className="w-full pl-9 pr-4 py-2 bg-gray-100 border border-gray-300 rounded-lg text-sm text-gray-700 placeholder:text-gray-400 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-200 dark:placeholder:text-slate-500 focus:outline-none focus:border-amber-500/50" />
       </div>
 
-      <div className="bg-slate-800/50 border border-slate-700/50 rounded-xl overflow-hidden">
+      <div className="bg-white border border-gray-200 rounded-xl dark:bg-slate-800/50 dark:border-slate-700/50 overflow-hidden">
         <table className="w-full text-sm">
-          <thead><tr className="border-b border-slate-700/50 text-slate-400">
+          <thead><tr className="border-b border-gray-200 text-gray-400 dark:border-slate-700/50 dark:text-slate-400">
             <th className="text-left px-4 py-3 font-medium">No. Tagihan</th>
             <th className="text-left px-4 py-3 font-medium">Tanggal</th>
             <th className="text-left px-4 py-3 font-medium">Pelanggan</th>
@@ -138,7 +138,7 @@ export default function SuratTagihanPage() {
             ) : data.length === 0 ? (
               <tr><td colSpan={6} className="px-4 py-8 text-center text-slate-500">Tidak ada data</td></tr>
             ) : data.map(item => (
-              <tr key={item.id} className="border-b border-slate-700/30 hover:bg-slate-700/20">
+              <tr key={item.id} className="border-b border-gray-100 hover:bg-gray-50 dark:border-slate-700/30 dark:hover:bg-slate-700/20">
                 <td className="px-4 py-3 font-medium font-mono">{item.no_tagihan}</td>
                 <td className="px-4 py-3 text-slate-400">{item.tanggal}</td>
                 <td className="px-4 py-3">{item.pelanggan_nama}</td>
@@ -148,9 +148,9 @@ export default function SuratTagihanPage() {
                 <td className="px-4 py-3 text-right font-medium text-amber-400">{fmt(item.total_tagihan)}</td>
                 <td className="px-4 py-3 text-center">
                   <div className="flex items-center justify-center gap-1">
-                    <button onClick={() => openDetail(item)} className="p-1.5 rounded-lg hover:bg-slate-700 text-slate-400 hover:text-blue-400"><Eye size={14} /></button>
-                    <button onClick={() => handlePrint(item)} className="p-1.5 rounded-lg hover:bg-slate-700 text-slate-400 hover:text-emerald-400" title="Print PDF"><Printer size={14} /></button>
-                    <button onClick={() => setDeleteItem(item)} className="p-1.5 rounded-lg hover:bg-slate-700 text-slate-400 hover:text-red-400"><Trash2 size={14} /></button>
+                    <button onClick={() => openDetail(item)} className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-blue-500 dark:hover:bg-slate-700 dark:text-slate-400 dark:hover:text-blue-400"><Eye size={14} /></button>
+                    <button onClick={() => handlePrint(item)} className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-emerald-500 dark:hover:bg-slate-700 dark:text-slate-400 dark:hover:text-emerald-400" title="Print PDF"><Printer size={14} /></button>
+                    <button onClick={() => setDeleteItem(item)} className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-red-500 dark:hover:bg-slate-700 dark:text-slate-400 dark:hover:text-red-400"><Trash2 size={14} /></button>
                   </div>
                 </td>
               </tr>
@@ -164,13 +164,13 @@ export default function SuratTagihanPage() {
         <Modal open={!!detailModal} onClose={() => setDetailModal(null)} title={`Tagihan: ${detailModal.no_tagihan}`} size="lg">
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-4 text-sm">
-              <div><span className="text-slate-500">Tanggal:</span> <span className="text-slate-200 ml-1">{detailModal.tanggal}</span></div>
-              <div><span className="text-slate-500">Pelanggan:</span> <span className="text-slate-200 ml-1">{detailModal.pelanggan_nama}</span></div>
-              {detailModal.keterangan && <div className="col-span-2"><span className="text-slate-500">Keterangan:</span> <span className="text-slate-200 ml-1">{detailModal.keterangan}</span></div>}
+              <div><span className="text-gray-500 dark:text-slate-500">Tanggal:</span> <span className="text-gray-800 dark:text-slate-200 ml-1">{detailModal.tanggal}</span></div>
+              <div><span className="text-gray-500 dark:text-slate-500">Pelanggan:</span> <span className="text-gray-800 dark:text-slate-200 ml-1">{detailModal.pelanggan_nama}</span></div>
+              {detailModal.keterangan && <div className="col-span-2"><span className="text-gray-500 dark:text-slate-500">Keterangan:</span> <span className="text-gray-800 dark:text-slate-200 ml-1">{detailModal.keterangan}</span></div>}
             </div>
             {detailModal.surat_jalan && detailModal.surat_jalan.length > 0 && (
-              <table className="w-full text-sm border-t border-slate-700/50">
-                <thead><tr className="text-slate-400 border-b border-slate-700/30">
+              <table className="w-full text-sm border-t border-gray-200 dark:border-slate-700/50">
+                <thead><tr className="text-gray-400 dark:text-slate-400 border-b border-gray-200 dark:border-slate-700/30">
                   <th className="text-left px-3 py-2">No. SJ</th>
                   <th className="text-left px-3 py-2">Tanggal</th>
                   <th className="text-left px-3 py-2">Sopir</th>
@@ -180,7 +180,7 @@ export default function SuratTagihanPage() {
                 </tr></thead>
                 <tbody>
                   {detailModal.surat_jalan.map(sj => (
-                    <tr key={sj.id} className="border-b border-slate-700/20">
+                    <tr key={sj.id} className="border-b border-gray-100 dark:border-slate-700/20">
                       <td className="px-3 py-2 font-mono">{sj.no_surat_jalan}</td>
                       <td className="px-3 py-2 text-slate-400">{sj.tanggal}</td>
                       <td className="px-3 py-2 text-slate-400">{sj.sopir_nama}</td>
@@ -190,8 +190,8 @@ export default function SuratTagihanPage() {
                     </tr>
                   ))}
                 </tbody>
-                <tfoot><tr className="border-t border-slate-600">
-                  <td colSpan={5} className="px-3 py-2 text-right font-medium text-slate-300">TOTAL TAGIHAN</td>
+                <tfoot><tr className="border-t border-gray-300 dark:border-slate-600">
+                  <td colSpan={5} className="px-3 py-2 text-right font-medium text-gray-600 dark:text-slate-300">TOTAL TAGIHAN</td>
                   <td className="px-3 py-2 text-right font-bold text-amber-400">
                     {fmt(detailModal.surat_jalan.reduce((s, sj) => s + sj.total_penjualan, 0))}
                   </td>
@@ -207,9 +207,9 @@ export default function SuratTagihanPage() {
         <div className="space-y-4">
           <div className="grid grid-cols-3 gap-4">
             <div>
-              <label className="block text-sm font-medium text-slate-300 mb-1">Pelanggan <span className="text-amber-400">*</span></label>
+              <label className="block text-sm font-medium text-gray-600 dark:text-slate-300 mb-1">Pelanggan <span className="text-amber-400">*</span></label>
               <select value={formPelangganId} onChange={e => { setFormPelangganId(Number(e.target.value)); setSelectedSJIds(new Set()); }}
-                className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-amber-500/50">
+                className="w-full bg-gray-100 border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-700 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-200 focus:outline-none focus:border-amber-500/50">
                 <option value={0}>-- Pilih Pelanggan --</option>
                 {pelangganList.map(p => <option key={p.id} value={p.id}>{p.nama}</option>)}
               </select>
@@ -220,11 +220,11 @@ export default function SuratTagihanPage() {
 
           {/* Unbilled SJ list */}
           {formPelangganId > 0 && (
-            <div className="border-t border-slate-700/50 pt-4">
+            <div className="border-t border-gray-200 dark:border-slate-700/50 pt-4">
               <div className="flex items-center justify-between mb-3">
-                <h4 className="text-sm font-medium text-slate-300">
+                <h4 className="text-sm font-medium text-gray-600 dark:text-slate-300">
                   Surat Jalan Belum Ditagih
-                  {unbilledSJ.length > 0 && <span className="text-slate-500 ml-2">({unbilledSJ.length} tersedia)</span>}
+                  {unbilledSJ.length > 0 && <span className="text-gray-400 dark:text-slate-500 ml-2">({unbilledSJ.length} tersedia)</span>}
                 </h4>
                 {unbilledSJ.length > 0 && (
                   <button onClick={selectAll} className="text-xs text-amber-400 hover:text-amber-300">
@@ -235,9 +235,9 @@ export default function SuratTagihanPage() {
               {unbilledSJ.length === 0 ? (
                 <p className="text-sm text-slate-500 py-4 text-center">Tidak ada surat jalan yang belum ditagih untuk pelanggan ini.</p>
               ) : (
-                <div className="max-h-64 overflow-y-auto rounded-lg border border-slate-700/50">
+                <div className="max-h-64 overflow-y-auto rounded-lg border border-gray-200 dark:border-slate-700/50">
                   <table className="w-full text-sm">
-                    <thead className="sticky top-0 bg-slate-800/90"><tr className="text-slate-400 border-b border-slate-700/50">
+                    <thead className="sticky top-0 bg-gray-50/90 dark:bg-slate-800/90"><tr className="text-gray-400 dark:text-slate-400 border-b border-gray-200 dark:border-slate-700/50">
                       <th className="w-10 px-3 py-2"></th>
                       <th className="text-left px-3 py-2">No. SJ</th>
                       <th className="text-left px-3 py-2">Tanggal</th>
@@ -247,11 +247,11 @@ export default function SuratTagihanPage() {
                     <tbody>
                       {unbilledSJ.map(sj => (
                         <tr key={sj.id} onClick={() => toggleSJ(sj.id)}
-                          className={`border-b border-slate-700/20 cursor-pointer transition-colors ${selectedSJIds.has(sj.id) ? 'bg-amber-500/10' : 'hover:bg-slate-700/20'}`}>
+                          className={`border-b border-gray-100 dark:border-slate-700/20 cursor-pointer transition-colors ${selectedSJIds.has(sj.id) ? 'bg-amber-500/10' : 'hover:bg-gray-50 dark:hover:bg-slate-700/20'}`}>
                           <td className="px-3 py-2 text-center">
                             {selectedSJIds.has(sj.id)
                               ? <CheckSquare size={16} className="text-amber-400 inline" />
-                              : <Square size={16} className="text-slate-600 inline" />}
+                              : <Square size={16} className="text-gray-300 dark:text-slate-600 inline" />}
                           </td>
                           <td className="px-3 py-2 font-mono">{sj.no_surat_jalan}</td>
                           <td className="px-3 py-2 text-slate-400">{sj.tanggal}</td>
@@ -265,8 +265,8 @@ export default function SuratTagihanPage() {
               )}
 
               {selectedSJIds.size > 0 && (
-                <div className="flex items-center justify-between mt-3 pt-3 border-t border-slate-700/50">
-                  <span className="text-sm text-slate-400">{selectedSJIds.size} SJ dipilih</span>
+                <div className="flex items-center justify-between mt-3 pt-3 border-t border-gray-200 dark:border-slate-700/50">
+                  <span className="text-sm text-gray-500 dark:text-slate-400">{selectedSJIds.size} SJ dipilih</span>
                   <span className="text-lg font-bold text-amber-400">{fmt(selectedTotal)}</span>
                 </div>
               )}

@@ -78,12 +78,12 @@ export default function MobilPage() {
       <div className="relative mb-4 max-w-sm">
         <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
         <input type="text" placeholder="Cari no. polisi / merk..." value={search} onChange={e => setSearch(e.target.value)}
-          className="w-full pl-9 pr-4 py-2 bg-slate-800 border border-slate-700 rounded-lg text-sm text-slate-200 placeholder:text-slate-500 focus:outline-none focus:border-amber-500/50" />
+          className="w-full pl-9 pr-4 py-2 bg-gray-100 border border-gray-300 rounded-lg text-sm text-gray-700 placeholder:text-gray-400 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-200 dark:placeholder:text-slate-500 focus:outline-none focus:border-amber-500/50" />
       </div>
 
-      <div className="bg-slate-800/50 border border-slate-700/50 rounded-xl overflow-hidden">
+      <div className="bg-white border border-gray-200 rounded-xl dark:bg-slate-800/50 dark:border-slate-700/50 overflow-hidden">
         <table className="w-full text-sm">
-          <thead><tr className="border-b border-slate-700/50 text-slate-400">
+          <thead><tr className="border-b border-gray-200 text-gray-400 dark:border-slate-700/50 dark:text-slate-400">
             <th className="text-left px-4 py-3 font-medium">No. Polisi</th>
             <th className="text-left px-4 py-3 font-medium">Merk</th>
             <th className="text-left px-4 py-3 font-medium">Jenis</th>
@@ -98,7 +98,7 @@ export default function MobilPage() {
             ) : data.length === 0 ? (
               <tr><td colSpan={7} className="px-4 py-8 text-center text-slate-500">Tidak ada data</td></tr>
             ) : data.map(item => (
-              <tr key={item.id} className="border-b border-slate-700/30 hover:bg-slate-700/20">
+              <tr key={item.id} className="border-b border-gray-100 hover:bg-gray-50 dark:border-slate-700/30 dark:hover:bg-slate-700/20">
                 <td className="px-4 py-3 font-medium font-mono">{item.no_polisi}</td>
                 <td className="px-4 py-3">{item.merk || '-'}</td>
                 <td className="px-4 py-3 text-slate-400">{item.jenis}</td>
@@ -111,8 +111,8 @@ export default function MobilPage() {
                 </td>
                 <td className="px-4 py-3 text-center">
                   <div className="flex items-center justify-center gap-1">
-                    <button onClick={() => openEdit(item)} className="p-1.5 rounded-lg hover:bg-slate-700 text-slate-400 hover:text-amber-400"><Pencil size={14} /></button>
-                    <button onClick={() => setDeleteItem(item)} className="p-1.5 rounded-lg hover:bg-slate-700 text-slate-400 hover:text-red-400"><Trash2 size={14} /></button>
+                    <button onClick={() => openEdit(item)} className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-amber-500 dark:hover:bg-slate-700 dark:text-slate-400 dark:hover:text-amber-400"><Pencil size={14} /></button>
+                    <button onClick={() => setDeleteItem(item)} className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-red-500 dark:hover:bg-slate-700 dark:text-slate-400 dark:hover:text-red-400"><Trash2 size={14} /></button>
                   </div>
                 </td>
               </tr>
@@ -127,9 +127,9 @@ export default function MobilPage() {
           <Input label="No. Polisi" required value={form.no_polisi} onChange={e => setForm({ ...form, no_polisi: e.target.value.toUpperCase() })} />
           <Input label="Merk" value={form.merk} onChange={e => setForm({ ...form, merk: e.target.value })} />
           <div>
-            <label className="block text-sm font-medium text-slate-300 mb-1">Jenis</label>
+            <label className="block text-sm font-medium text-gray-600 dark:text-slate-300 mb-1">Jenis</label>
             <select value={form.jenis} onChange={e => setForm({ ...form, jenis: e.target.value })}
-              className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-amber-500/50">
+              className="w-full bg-gray-100 border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-700 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-200 focus:outline-none focus:border-amber-500/50">
               {JENIS_MOBIL.map(j => <option key={j} value={j}>{j}</option>)}
             </select>
           </div>
@@ -142,7 +142,7 @@ export default function MobilPage() {
           <Input label="Nama BPKB" value={form.nama_bpkb} onChange={e => setForm({ ...form, nama_bpkb: e.target.value })} />
           <Input label="Perpanjangan STNK" type="date" value={form.perpanjangan_stnk} onChange={e => setForm({ ...form, perpanjangan_stnk: e.target.value })} />
           <Input label="Perpanjangan KIR" type="date" value={form.perpanjangan_kir} onChange={e => setForm({ ...form, perpanjangan_kir: e.target.value })} />
-          <label className="flex items-center gap-2 text-sm text-slate-300 col-span-2">
+          <label className="flex items-center gap-2 text-sm text-gray-600 dark:text-slate-300 col-span-2">
             <input type="checkbox" checked={!!form.status} onChange={e => setForm({ ...form, status: e.target.checked ? 1 : 0 })} className="accent-amber-500" />
             Aktif
           </label>

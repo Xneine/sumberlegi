@@ -27,29 +27,29 @@ export default function Table<T>({
   rowKey,
 }: TableProps<T>) {
   return (
-    <div className="overflow-x-auto rounded-lg border border-slate-700">
+    <div className="overflow-x-auto rounded-lg border border-gray-200 dark:border-slate-700">
       <table className="w-full text-sm text-left">
         <thead>
-          <tr className="bg-slate-900 border-b border-slate-700">
+          <tr className="bg-gray-50 border-b border-gray-200 dark:bg-slate-900 dark:border-slate-700">
             {columns.map((col) => (
               <th
                 key={col.key}
-                className={`px-4 py-3 text-xs font-semibold text-slate-400 uppercase tracking-wider ${col.className || ''}`}
+                className={`px-4 py-3 text-xs font-semibold text-gray-400 dark:text-slate-400 uppercase tracking-wider ${col.className || ''}`}
               >
                 <div className="flex items-center gap-1">
                   {col.label}
                   {col.sortable && (
-                    <ArrowUpDown size={12} className="text-slate-500" />
+                    <ArrowUpDown size={12} className="text-gray-400 dark:text-slate-500" />
                   )}
                 </div>
               </th>
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-slate-700/50">
+        <tbody className="divide-y divide-gray-100 dark:divide-slate-700/50">
           {data.length === 0 ? (
             <tr>
-              <td colSpan={columns.length} className="px-4 py-12 text-center text-slate-500">
+              <td colSpan={columns.length} className="px-4 py-12 text-center text-gray-400 dark:text-slate-500">
                 {emptyMessage}
               </td>
             </tr>
@@ -63,12 +63,12 @@ export default function Table<T>({
                   onClick={() => onRowClick?.(item)}
                   className={`transition-colors ${
                     isSelected
-                      ? 'bg-amber-400/10 border-l-2 border-l-amber-400'
-                      : 'bg-slate-800 hover:bg-slate-700/60'
+                      ? 'bg-amber-50 border-l-2 border-l-amber-400 dark:bg-amber-400/10'
+                      : 'bg-white hover:bg-gray-50 dark:bg-slate-800 dark:hover:bg-slate-700/60'
                   } ${onRowClick ? 'cursor-pointer' : ''}`}
                 >
                   {columns.map((col) => (
-                    <td key={col.key} className={`px-4 py-3 text-slate-200 ${col.className || ''}`}>
+                    <td key={col.key} className={`px-4 py-3 text-gray-700 dark:text-slate-200 ${col.className || ''}`}>
                       {col.render
                         ? col.render(item, index)
                         : String((item as Record<string, unknown>)[col.key] ?? '')}

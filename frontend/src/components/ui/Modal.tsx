@@ -45,15 +45,15 @@ export default function Modal({ open, isOpen, onClose, title, children, footer, 
       onClick={(e) => e.target === overlayRef.current && onClose()}
     >
       <div
-        className={`${sizes[size]} w-full bg-slate-800 rounded-xl border border-slate-700 shadow-2xl transform transition-all`}
+        className={`${sizes[size]} w-full bg-white border border-gray-200 dark:bg-slate-800 dark:border-slate-700 rounded-xl shadow-2xl transform transition-all`}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-700">
-          <h3 className="text-lg font-semibold text-white">{title}</h3>
+        <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200 dark:border-slate-700">
+          <h3 className="text-lg font-semibold text-gray-800 dark:text-white">{title}</h3>
           <button
             onClick={onClose}
-            className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-700 transition-colors cursor-pointer"
+            className="p-1 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-700 transition-colors cursor-pointer"
           >
             <X size={20} />
           </button>
@@ -66,7 +66,7 @@ export default function Modal({ open, isOpen, onClose, title, children, footer, 
 
         {/* Footer */}
         {footer && (
-          <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-slate-700">
+          <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-gray-200 dark:border-slate-700">
             {footer}
           </div>
         )}

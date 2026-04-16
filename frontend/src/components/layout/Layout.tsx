@@ -13,17 +13,17 @@ export default function Layout() {
   const breadcrumb = buildBreadcrumb(location.pathname);
 
   return (
-    <div className="min-h-screen bg-slate-900 text-slate-100">
+    <div className="min-h-screen bg-gray-50 text-gray-800 dark:bg-slate-900 dark:text-slate-100">
       <Navbar />
       <div className="flex">
         {inGroup && <Sidebar />}
         <main className="flex-1 p-6">
           {breadcrumb.length > 0 && (
-            <div className="text-xs text-slate-500 mb-4 flex items-center gap-1.5">
+            <div className="text-xs text-gray-400 dark:text-slate-500 mb-4 flex items-center gap-1.5">
               {breadcrumb.map((item, i) => (
                 <span key={i} className="flex items-center gap-1.5">
                   {i > 0 && <span>/</span>}
-                  <span className={i === breadcrumb.length - 1 ? 'text-slate-300' : ''}>{item}</span>
+                  <span className={i === breadcrumb.length - 1 ? 'text-gray-600 dark:text-slate-300' : ''}>{item}</span>
                 </span>
               ))}
             </div>
