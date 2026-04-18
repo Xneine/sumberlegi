@@ -174,7 +174,11 @@ export default function HargaJualPage() {
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium text-gray-600 dark:text-slate-300 mb-1">Pelanggan <span className="text-amber-400">*</span></label>
-              <select value={form.pelanggan_id} onChange={e => setForm({ ...form, pelanggan_id: Number(e.target.value), proyek_id: null })}
+              <select value={form.pelanggan_id} onChange={e => {
+                  const newId = Number(e.target.value);
+                  const p = form.proyek_id ? proyekList.find(x => x.id === form.proyek_id) : null;
+                  setForm({ ...form, pelanggan_id: newId, proyek_id: (p && p.pelanggan_id !== newId) ? null : form.proyek_id });
+                }}
                 className="w-full bg-gray-100 border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-700 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-200 focus:outline-none focus:border-amber-500/50">
                 <option value={0}>-- Pilih Pelanggan --</option>
                 {pelangganList.map(p => <option key={p.id} value={p.id}>{p.nama}</option>)}
@@ -182,7 +186,11 @@ export default function HargaJualPage() {
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-600 dark:text-slate-300 mb-1">Wilayah <span className="text-amber-400">*</span></label>
-              <select value={form.wilayah_id} onChange={e => setForm({ ...form, wilayah_id: Number(e.target.value), proyek_id: null })}
+              <select value={form.wilayah_id} onChange={e => {
+                  const newId = Number(e.target.value);
+                  const p = form.proyek_id ? proyekList.find(x => x.id === form.proyek_id) : null;
+                  setForm({ ...form, wilayah_id: newId, proyek_id: (p && p.wilayah_id !== newId) ? null : form.proyek_id });
+                }}
                 className="w-full bg-gray-100 border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-700 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-200 focus:outline-none focus:border-amber-500/50">
                 <option value={0}>-- Pilih Wilayah --</option>
                 {wilayahList.map(w => <option key={w.id} value={w.id}>{w.nama}</option>)}
@@ -193,7 +201,15 @@ export default function HargaJualPage() {
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium text-gray-600 dark:text-slate-300 mb-1">Proyek</label>
-              <select value={form.proyek_id ?? ''} onChange={e => setForm({ ...form, proyek_id: e.target.value ? Number(e.target.value) : null })}
+              <select value={form.proyek_id ?? ''} onChange={e => {
+                  const pId = e.target.value ? Number(e.target.value) : null;
+                  const selectedProyek = pId ? proyekList.find(p => p.id === pId) : null;
+                  if (selectedProyek) {
+                    setForm({ ...form, proyek_id: pId, pelanggan_id: selectedProyek.pelanggan_id, wilayah_id: selectedProyek.wilayah_id });
+                  } else {
+                    setForm({ ...form, proyek_id: pId });
+                  }
+                }}
                 className="w-full bg-gray-100 border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-700 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-200 focus:outline-none focus:border-amber-500/50">
                 <option value="">-- Semua Proyek --</option>
                 {filteredProyek.map(p => <option key={p.id} value={p.id}>{p.nama}</option>)}
