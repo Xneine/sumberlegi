@@ -12,7 +12,7 @@ export default function Sidebar() {
   if (!currentGroup) return null;
 
   return (
-    <aside className="w-56 bg-gray-50 border-r border-gray-200 dark:bg-slate-850 dark:border-slate-700/50 min-h-[calc(100vh-3.5rem)] shrink-0">
+    <aside className="w-56 bg-gray-50 border-r border-gray-200 dark:bg-slate-900 dark:border-slate-700/50 min-h-[calc(100vh-3.5rem)] shrink-0">
       <div className="p-4">
         <h3 className="text-xs font-semibold text-gray-400 dark:text-slate-500 uppercase tracking-wider mb-3 px-3">
           {currentGroup.label}
