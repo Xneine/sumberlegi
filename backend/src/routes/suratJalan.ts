@@ -59,7 +59,7 @@ router.post('/', (req, res) => {
     const db = getDb();
     const { no_surat_jalan, sopir_id, mobil_id, pelanggan_id, wilayah_id, proyek_id, tanggal, harga_transport, items } = req.body;
 
-    if (!no_surat_jalan || !sopir_id || !mobil_id || !pelanggan_id || !wilayah_id || !tanggal) {
+    if (!no_surat_jalan || !sopir_id || !mobil_id || !pelanggan_id || !wilayah_id || !proyek_id || !tanggal) {
         return res.status(400).json({ error: 'Field wajib belum lengkap' });
     }
 
@@ -74,7 +74,7 @@ router.post('/', (req, res) => {
 
         const result = db.prepare(
             'INSERT INTO surat_jalan (no_surat_jalan, sopir_id, mobil_id, pelanggan_id, wilayah_id, proyek_id, tanggal, harga_transport, total_penjualan) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
-        ).run(no_surat_jalan, sopir_id, mobil_id, pelanggan_id, wilayah_id, proyek_id || null, tanggal, harga_transport || 0, total);
+        ).run(no_surat_jalan, sopir_id, mobil_id, pelanggan_id, wilayah_id, proyek_id, tanggal, harga_transport || 0, total);
 
         const sjId = result.lastInsertRowid;
 
@@ -114,7 +114,7 @@ router.put('/:id', (req, res) => {
 
         const result = db.prepare(
             `UPDATE surat_jalan SET no_surat_jalan=?, sopir_id=?, mobil_id=?, pelanggan_id=?, wilayah_id=?, proyek_id=?, tanggal=?, harga_transport=?, total_penjualan=?, updated_at=datetime('now','localtime') WHERE id=?`
-        ).run(no_surat_jalan, sopir_id, mobil_id, pelanggan_id, wilayah_id, proyek_id || null, tanggal, harga_transport || 0, total, req.params.id);
+        ).run(no_surat_jalan, sopir_id, mobil_id, pelanggan_id, wilayah_id, proyek_id, tanggal, harga_transport || 0, total, req.params.id);
 
         if (result.changes === 0) throw new Error('Not found');
 

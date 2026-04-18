@@ -11,7 +11,7 @@ interface SuratJalan {
   pelanggan_id: number; wilayah_id: number; proyek_id: number | null;
   tanggal: string; harga_transport: number; total_penjualan: number;
   surat_tagihan_id: number | null; sopir_nama: string; no_polisi: string;
-  pelanggan_nama: string; wilayah_nama: string; proyek_nama: string | null;
+  pelanggan_nama: string; wilayah_nama: string; proyek_nama: string;
   items?: SJItem[];
 }
 interface SJItem { id?: number; barang_id: number; barang_nama?: string; satuan: string; qty: number; harga: number; harga_transport: number; subtotal: number; }
@@ -19,7 +19,7 @@ interface Option { id: number; nama: string; no_polisi?: string; satuan?: string
 
 const emptyForm = {
   no_surat_jalan: '', sopir_id: 0, mobil_id: 0, pelanggan_id: 0,
-  wilayah_id: 0, proyek_id: null as number | null, tanggal: new Date().toISOString().slice(0, 10),
+  wilayah_id: 0, proyek_id: 0, tanggal: new Date().toISOString().slice(0, 10),
   harga_transport: 0, items: [] as SJItem[],
 };
 
@@ -86,7 +86,7 @@ export default function SuratJalanPage() {
         mobil_id: detail.mobil_id,
         pelanggan_id: detail.pelanggan_id,
         wilayah_id: detail.wilayah_id,
-        proyek_id: detail.proyek_id,
+        proyek_id: detail.proyek_id || 0,
         tanggal: detail.tanggal,
         harga_transport: detail.harga_transport,
         items: (detail.items || []).map(it => ({ ...it, harga_transport: it.harga_transport || 0 })),
@@ -105,7 +105,7 @@ export default function SuratJalanPage() {
   const lookupPrice = async (barang_id: number, satuanArr: string[]) => {
     if (!form.pelanggan_id || !form.wilayah_id || !barang_id) return null;
     try {
-      const h = await api.lookupHarga(form.pelanggan_id, form.wilayah_id, barang_id, form.proyek_id ?? undefined);
+      const h = await api.lookupHarga(form.pelanggan_id, form.wilayah_id, barang_id, form.proyek_id ? form.proyek_id : undefined);
       if (!h) return null;
       const sat = satuanArr[0] || 'Ritase';
       const priceMap: Record<string, number> = { Ritase: h.harga_ritase, Biji: h.harga_biji, M3: h.harga_volume, Harian: 0 };
@@ -149,7 +149,7 @@ export default function SuratJalanPage() {
     if (field === 'satuan') {
       const brg = barangList.find((b: any) => b.id === form.items[idx]?.barang_id);
       if (brg) {
-        const h = await api.lookupHarga(form.pelanggan_id, form.wilayah_id, brg.id, form.proyek_id ?? undefined);
+        const h = await api.lookupHarga(form.pelanggan_id, form.wilayah_id, brg.id, form.proyek_id ? form.proyek_id : undefined);
         if (h) {
           const priceMap: Record<string, number> = { Ritase: h.harga_ritase, Biji: h.harga_biji, M3: h.harga_volume, Harian: 0 };
           const newHarga = priceMap[value] || 0;
@@ -210,6 +210,7 @@ export default function SuratJalanPage() {
             <th className="text-left px-4 py-3 font-medium">No. SJ</th>
             <th className="text-left px-4 py-3 font-medium">Tanggal</th>
             <th className="text-left px-4 py-3 font-medium">Pelanggan</th>
+            <th className="text-left px-4 py-3 font-medium">Proyek</th>
             <th className="text-left px-4 py-3 font-medium">Sopir</th>
             <th className="text-left px-4 py-3 font-medium">No. Polisi</th>
             <th className="text-right px-4 py-3 font-medium">Total</th>
@@ -226,6 +227,7 @@ export default function SuratJalanPage() {
                 <td className="px-4 py-3 font-medium font-mono">{item.no_surat_jalan}</td>
                 <td className="px-4 py-3 text-slate-400">{item.tanggal}</td>
                 <td className="px-4 py-3">{item.pelanggan_nama}</td>
+                <td className="px-4 py-3 text-slate-500">{item.proyek_nama || '-'}</td>
                 <td className="px-4 py-3 text-slate-400">{item.sopir_nama}</td>
                 <td className="px-4 py-3 text-slate-400 font-mono">{item.no_polisi}</td>
                 <td className="px-4 py-3 text-right text-gray-600 dark:text-slate-300">{fmt(item.total_penjualan)}</td>
@@ -254,6 +256,7 @@ export default function SuratJalanPage() {
             <div className="grid grid-cols-3 gap-4 text-sm">
               <div><span className="text-gray-500 dark:text-slate-500">Tanggal:</span> <span className="text-gray-800 dark:text-slate-200 ml-1">{detailModal.tanggal}</span></div>
               <div><span className="text-gray-500 dark:text-slate-500">Pelanggan:</span> <span className="text-gray-800 dark:text-slate-200 ml-1">{detailModal.pelanggan_nama}</span></div>
+              <div><span className="text-gray-500 dark:text-slate-500">Proyek:</span> <span className="text-gray-800 dark:text-slate-200 ml-1">{detailModal.proyek_nama || '-'}</span></div>
               <div><span className="text-gray-500 dark:text-slate-500">Wilayah:</span> <span className="text-gray-800 dark:text-slate-200 ml-1">{detailModal.wilayah_nama}</span></div>
               <div><span className="text-gray-500 dark:text-slate-500">Sopir:</span> <span className="text-gray-800 dark:text-slate-200 ml-1">{detailModal.sopir_nama}</span></div>
               <div><span className="text-gray-500 dark:text-slate-500">No. Polisi:</span> <span className="text-gray-800 dark:text-slate-200 ml-1 font-mono">{detailModal.no_polisi}</span></div>
@@ -303,7 +306,7 @@ export default function SuratJalanPage() {
               <select value={form.pelanggan_id} onChange={e => {
                   const newId = Number(e.target.value);
                   const p = form.proyek_id ? proyekList.find(x => x.id === form.proyek_id) : null;
-                  setForm({ ...form, pelanggan_id: newId, proyek_id: (p && p.pelanggan_id !== newId) ? null : form.proyek_id });
+                  setForm({ ...form, pelanggan_id: newId, proyek_id: (p && p.pelanggan_id !== newId) ? 0 : form.proyek_id });
                 }}
                 className="w-full bg-gray-100 border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-700 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-200 focus:outline-none focus:border-amber-500/50">
                 <option value={0}>-- Pilih --</option>
@@ -317,7 +320,7 @@ export default function SuratJalanPage() {
               <select value={form.wilayah_id} onChange={e => {
                   const newId = Number(e.target.value);
                   const p = form.proyek_id ? proyekList.find(x => x.id === form.proyek_id) : null;
-                  setForm({ ...form, wilayah_id: newId, proyek_id: (p && p.wilayah_id !== newId) ? null : form.proyek_id });
+                  setForm({ ...form, wilayah_id: newId, proyek_id: (p && p.wilayah_id !== newId) ? 0 : form.proyek_id });
                 }}
                 className="w-full bg-gray-100 border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-700 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-200 focus:outline-none focus:border-amber-500/50">
                 <option value={0}>-- Pilih --</option>
@@ -325,9 +328,9 @@ export default function SuratJalanPage() {
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-600 dark:text-slate-300 mb-1">Proyek</label>
-              <select value={form.proyek_id ?? ''} onChange={e => {
-                  const pId = e.target.value ? Number(e.target.value) : null;
+              <label className="block text-sm font-medium text-gray-600 dark:text-slate-300 mb-1">Proyek <span className="text-amber-400">*</span></label>
+              <select value={form.proyek_id} onChange={e => {
+                  const pId = Number(e.target.value);
                   const selectedProyek = pId ? proyekList.find((p: any) => p.id === pId) : null;
                   if (selectedProyek) {
                     setForm({ ...form, proyek_id: pId, pelanggan_id: selectedProyek.pelanggan_id, wilayah_id: selectedProyek.wilayah_id });
@@ -336,7 +339,7 @@ export default function SuratJalanPage() {
                   }
                 }}
                 className="w-full bg-gray-100 border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-700 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-200 focus:outline-none focus:border-amber-500/50">
-                <option value="">-- Opsional --</option>
+                <option value={0}>-- Pilih --</option>
                 {filteredProyek.map((p: any) => <option key={p.id} value={p.id}>{p.nama}</option>)}
               </select>
             </div>
@@ -440,7 +443,7 @@ export default function SuratJalanPage() {
 
           <div className="flex justify-end gap-2 pt-2">
             <Button variant="secondary" onClick={() => setModalOpen(false)}>Batal</Button>
-            <Button onClick={save} disabled={!form.no_surat_jalan || !form.sopir_id || !form.mobil_id || !form.pelanggan_id || !form.wilayah_id}>
+            <Button onClick={save} disabled={!form.no_surat_jalan || !form.sopir_id || !form.mobil_id || !form.pelanggan_id || !form.wilayah_id || !form.proyek_id}>
               {editItem ? 'Update' : 'Simpan'}
             </Button>
           </div>
