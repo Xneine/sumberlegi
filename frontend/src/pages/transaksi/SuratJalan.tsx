@@ -1,10 +1,12 @@
 import { useState, useEffect, useCallback } from 'react';
-import { Search, Plus, Pencil, Trash2, Eye, X } from 'lucide-react';
+import { Search, Plus, Pencil, Trash2, Eye, X, Printer } from 'lucide-react';
 import { api } from '../../api';
 import Modal from '../../components/ui/Modal';
 import Button from '../../components/ui/Button';
 import Input from '../../components/ui/Input';
 import { ConfirmModal } from '../../components/shared/ConfirmModal';
+import PrintSuratJalan from '../../components/print/PrintSuratJalan';
+import PrintPreviewModal from '../../components/print/PrintPreviewModal';
 
 interface SuratJalan {
   id: number; no_surat_jalan: string; sopir_id: number; mobil_id: number;
@@ -31,6 +33,8 @@ export default function SuratJalanPage() {
   const [detailModal, setDetailModal] = useState<SuratJalan | null>(null);
   const [editItem, setEditItem] = useState<SuratJalan | null>(null);
   const [deleteItem, setDeleteItem] = useState<SuratJalan | null>(null);
+  const [printData, setPrintData] = useState<SuratJalan | null>(null);
+  const [printPreviewOpen, setPrintPreviewOpen] = useState(false);
   const [form, setForm] = useState(emptyForm);
 
   // FK lists
@@ -98,6 +102,14 @@ export default function SuratJalanPage() {
   const openDetail = async (item: SuratJalan) => {
     try {
       setDetailModal(await api.get<SuratJalan>(api.suratJalan, item.id));
+    } catch (e: any) { alert(e.message); }
+  };
+
+  const handlePrint = async (item: SuratJalan) => {
+    try {
+      const detail = await api.get<SuratJalan>(api.suratJalan, item.id);
+      setPrintData(detail);
+      setPrintPreviewOpen(true);
     } catch (e: any) { alert(e.message); }
   };
 
@@ -239,6 +251,7 @@ export default function SuratJalanPage() {
                 <td className="px-4 py-3 text-center">
                   <div className="flex items-center justify-center gap-1">
                     <button onClick={() => openDetail(item)} className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-blue-500 dark:hover:bg-slate-700 dark:text-slate-400 dark:hover:text-blue-400"><Eye size={14} /></button>
+                    <button onClick={() => handlePrint(item)} className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-emerald-500 dark:hover:bg-slate-700 dark:text-slate-400 dark:hover:text-emerald-400" title="Print Surat Jalan"><Printer size={14} /></button>
                     <button onClick={() => openEdit(item)} className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-amber-500 dark:hover:bg-slate-700 dark:text-slate-400 dark:hover:text-amber-400"><Pencil size={14} /></button>
                     <button onClick={() => setDeleteItem(item)} className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-red-500 dark:hover:bg-slate-700 dark:text-slate-400 dark:hover:text-red-400"><Trash2 size={14} /></button>
                   </div>
@@ -452,6 +465,18 @@ export default function SuratJalanPage() {
 
       <ConfirmModal open={!!deleteItem} onClose={() => setDeleteItem(null)} onConfirm={remove}
         title="Hapus Surat Jalan" message={`Yakin hapus "${deleteItem?.no_surat_jalan}"?`} />
+
+      {/* Print Preview Modal */}
+      <PrintPreviewModal
+        open={printPreviewOpen}
+        onClose={() => { setPrintPreviewOpen(false); setPrintData(null); }}
+        title={`Print Surat Jalan: ${printData?.no_surat_jalan || ''}`}
+      >
+        {printData && <PrintSuratJalan preview data={printData} />}
+      </PrintPreviewModal>
+
+      {/* Hidden print layout — only visible during window.print() */}
+      {printData && <PrintSuratJalan data={printData} />}
     </div>
   );
 }

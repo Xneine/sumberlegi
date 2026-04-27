@@ -52,3 +52,95 @@ input[type="number"] {
   transition-duration: 150ms;
   transition-timing-function: ease-in-out;
 }
+
+/* =========================================
+   DOT MATRIX PRINT STYLESHEET
+   Paper: 9.5" x 11" (241.3mm x 279.4mm)
+   Orientation: Landscape
+   Printer: Dot matrix (Epson LX-310 etc.)
+   ========================================= */
+
+@media print {
+  /* Page setup: landscape = width > height */
+  @page {
+    size: 279.4mm 241.3mm;
+    margin: 5mm 8mm;
+  }
+
+  /* Disable all transitions/animations in print */
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  /* Hide everything by default */
+  body * {
+    visibility: hidden !important;
+  }
+
+  /* Show only the print area */
+  .print-area,
+  .print-area * {
+    visibility: visible !important;
+  }
+
+  .print-area {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    display: block !important;
+    z-index: 99999;
+  }
+
+  /* Reset all colors for dot matrix — no fills, no colors */
+  * {
+    color: black !important;
+    background: none !important;
+    background-color: white !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    -webkit-print-color-adjust: exact;
+  }
+
+  /* Typography: monospace for dot matrix accuracy */
+  .print-area {
+    font-family: 'Courier New', Courier, monospace !important;
+    font-size: 10pt !important;
+    line-height: 1.3 !important;
+  }
+
+  /* Hide all UI elements marked as no-print */
+  .no-print {
+    display: none !important;
+    visibility: hidden !important;
+  }
+
+  /* Print page breaks */
+  .print-page-break {
+    page-break-after: always;
+  }
+  .print-page-break:last-child {
+    page-break-after: auto;
+  }
+
+  /* Print tables — simple borders for dot matrix */
+  .print-area table {
+    border-collapse: collapse !important;
+    width: 100% !important;
+  }
+
+  .print-area th,
+  .print-area td {
+    border: 1px solid black !important;
+    padding: 2px 4px !important;
+    font-size: 10pt !important;
+    font-family: 'Courier New', Courier, monospace !important;
+  }
+
+  /* Borderless table override */
+  .print-area table.no-border th,
+  .print-area table.no-border td {
+    border: none !important;
+  }
+}

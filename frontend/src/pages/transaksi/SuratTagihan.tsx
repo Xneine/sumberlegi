@@ -6,6 +6,7 @@ import Button from '../../components/ui/Button';
 import Input from '../../components/ui/Input';
 import { ConfirmModal } from '../../components/shared/ConfirmModal';
 import PrintTagihan from '../../components/print/PrintTagihan';
+import PrintPreviewModal from '../../components/print/PrintPreviewModal';
 
 interface SuratTagihan {
   id: number; no_tagihan: string; pelanggan_id: number; tanggal: string;
@@ -26,6 +27,7 @@ export default function SuratTagihanPage() {
   const [detailModal, setDetailModal] = useState<SuratTagihan | null>(null);
   const [deleteItem, setDeleteItem] = useState<SuratTagihan | null>(null);
   const [printData, setPrintData] = useState<any>(null);
+  const [printPreviewOpen, setPrintPreviewOpen] = useState(false);
 
   const [pelangganList, setPelangganList] = useState<Option[]>([]);
   const [unbilledSJ, setUnbilledSJ] = useState<SuratJalanRef[]>([]);
@@ -72,7 +74,7 @@ export default function SuratTagihanPage() {
     try {
       const detail = await api.get<any>(api.suratTagihan, item.id);
       setPrintData(detail);
-      setTimeout(() => window.print(), 300);
+      setPrintPreviewOpen(true);
     } catch (e: any) { alert(e.message); }
   };
 
@@ -285,7 +287,16 @@ export default function SuratTagihanPage() {
       <ConfirmModal open={!!deleteItem} onClose={() => setDeleteItem(null)} onConfirm={remove}
         title="Hapus Surat Tagihan" message={`Yakin hapus "${deleteItem?.no_tagihan}"? Surat Jalan yang terkait akan kembali ke status belum ditagih.`} />
 
-      {/* Hidden print layout */}
+      {/* Print Preview Modal */}
+      <PrintPreviewModal
+        open={printPreviewOpen}
+        onClose={() => { setPrintPreviewOpen(false); setPrintData(null); }}
+        title={`Print Tagihan: ${printData?.no_tagihan || ''}`}
+      >
+        {printData && <PrintTagihan preview data={printData} />}
+      </PrintPreviewModal>
+
+      {/* Hidden print layout — only visible during window.print() */}
       {printData && <PrintTagihan data={printData} />}
     </div>
   );
