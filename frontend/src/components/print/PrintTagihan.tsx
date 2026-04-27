@@ -57,30 +57,33 @@ const PrintTagihan = forwardRef<HTMLDivElement, { data: TagihanPrintData }>(({ d
             margin: 0 !important;
             padding: 0 !important;
             font-family: 'Courier New', monospace;
-            font-size: 10px;
+            font-size: 12px;
             color: #000;
             background: #fff;
             z-index: 99999;
           }
-          @page { size: A4 landscape; margin: 0; }
+          @page { size: 9.5in 5.5in; margin: 0; }
           .print-page {
             position: relative;
+            width: 9.5in;
+            height: 5.5in;
             page-break-after: always;
-            padding: 12mm 15mm 18mm 15mm !important;
+            padding: 6mm 10mm 10mm 10mm !important;
             margin: 0 !important;
             box-sizing: border-box;
+            overflow: hidden;
           }
           .print-page:last-child {
             page-break-after: auto;
           }
           .page-footer {
             position: absolute;
-            bottom: 12mm;
-            left: 15mm;
-            right: 15mm;
+            bottom: 4mm;
+            left: 10mm;
+            right: 10mm;
             display: flex !important;
             justify-content: space-between;
-            font-size: 10px;
+            font-size: 11px;
           }
         }
       `}</style>
@@ -91,20 +94,20 @@ const PrintTagihan = forwardRef<HTMLDivElement, { data: TagihanPrintData }>(({ d
         return (
           <div key={pageIdx} className="print-page">
             {/* Header */}
-            <div style={{ textAlign: 'center', marginBottom: 8, borderBottom: '2px solid #000', paddingBottom: 6 }}>
-              <h1 style={{ fontSize: 18, fontWeight: 'bold', margin: 0 }}>TAGIHAN - SUMBER LEGI</h1>
+            <div style={{ textAlign: 'center', marginBottom: 6, borderBottom: '2px solid #000', paddingBottom: 4 }}>
+              <h1 style={{ fontSize: 22, fontWeight: 'bold', margin: 0 }}>TAGIHAN - SUMBER LEGI</h1>
             </div>
 
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
               <div>
-                <table style={{ fontSize: 11 }}>
+                <table style={{ fontSize: 13 }}>
                   <tbody>
                     <tr><td>Tagihan</td><td style={{ padding: '0 8px' }}>:</td><td>{data.tanggal}</td></tr>
                   </tbody>
                 </table>
               </div>
               <div style={{ border: '1px solid #000', padding: '4px 12px' }}>
-                <table style={{ fontSize: 11 }}>
+                <table style={{ fontSize: 13 }}>
                   <tbody>
                     <tr><td>Nama Pelanggan</td><td style={{ padding: '0 8px' }}>:</td><td style={{ fontWeight: 'bold' }}>{data.pelanggan_nama}</td></tr>
                     <tr><td>Alamat</td><td style={{ padding: '0 8px' }}>:</td><td>{data.pelanggan_alamat || data.pelanggan_kota || '-'}</td></tr>
@@ -115,9 +118,9 @@ const PrintTagihan = forwardRef<HTMLDivElement, { data: TagihanPrintData }>(({ d
             </div>
 
             {/* Jumlah Tagihan = grand total (shown on every page) */}
-            <div style={{ textAlign: 'center', marginBottom: 10 }}>
-              <span style={{ fontWeight: 'bold' }}>Jumlah Tagihan : Rp.</span>
-              <span style={{ fontWeight: 'bold', marginLeft: 12, fontSize: 13 }}>{fmt(grandTotal)}</span>
+            <div style={{ textAlign: 'center', marginBottom: 6 }}>
+              <span style={{ fontWeight: 'bold', fontSize: 14 }}>Jumlah Tagihan : Rp.</span>
+              <span style={{ fontWeight: 'bold', marginLeft: 12, fontSize: 16 }}>{fmt(grandTotal)}</span>
             </div>
 
             {/* Proyek section */}
@@ -125,7 +128,7 @@ const PrintTagihan = forwardRef<HTMLDivElement, { data: TagihanPrintData }>(({ d
               Proyek : {proyek}
             </div>
 
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 10 }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12 }}>
               <thead>
                 <tr style={{ borderBottom: '1px solid #000' }}>
                   <th style={{ textAlign: 'left', padding: '2px 4px' }}>Tanggal</th>
@@ -183,8 +186,7 @@ const PrintTagihan = forwardRef<HTMLDivElement, { data: TagihanPrintData }>(({ d
 
             {/* Page footer */}
             <div className="page-footer">
-              <span>Halaman</span>
-              <span>{pageIdx + 1} dari {totalPages}</span>
+              <span>Halaman {pageIdx + 1} dari {totalPages}</span>
             </div>
           </div>
         );
