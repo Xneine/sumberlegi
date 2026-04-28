@@ -153,7 +153,6 @@ const PrintTagihan = forwardRef<HTMLDivElement, { data: TagihanPrintData }>(({ d
     pages.push(proyekEntries.slice(i, i + 2) as [string, SuratJalanPrint[]][]);
   }
 
-  const totalLembar = pages.length;
   // Total "halaman" label = totalProyek (tiap setengah lembar dihitung sebagai satu halaman)
   const totalHalfPages = proyekEntries.length;
 
@@ -231,11 +230,8 @@ const PrintTagihan = forwardRef<HTMLDivElement, { data: TagihanPrintData }>(({ d
       {pages.map((pair, pageIdx) => (
         <div key={pageIdx} className="print-page">
           {pair.map(([proyek, sjList], halfIdx) => {
-            // Nomor urut setengah halaman global
             const globalHalfIdx = pageIdx * 2 + halfIdx;
-            const lembarNum = pageIdx + 1;
-            const halfLetter = halfIdx === 0 ? 'A' : 'B';
-            const halfLabel = `Halaman ${lembarNum}${halfLetter}`;
+            const halfLabel = `Halaman ${globalHalfIdx + 1}`;
             return (
               <HalfPage
                 key={proyek}
