@@ -14,7 +14,8 @@ interface SuratTagihan {
 }
 interface SuratJalanRef {
   id: number; no_surat_jalan: string; tanggal: string; total_penjualan: number;
-  sopir_nama: string; no_polisi: string; wilayah_nama: string;
+  sopir_nama: string; no_polisi: string; wilayah_nama: string; proyek_nama: string | null;
+  items?: { barang_nama: string; satuan: string; qty: number; harga: number; harga_transport: number; subtotal: number }[];
 }
 interface Option { id: number; nama: string; }
 
@@ -161,43 +162,125 @@ export default function SuratTagihanPage() {
 
       {/* Detail Modal */}
       {detailModal && (
-        <Modal open={!!detailModal} onClose={() => setDetailModal(null)} title={`Tagihan: ${detailModal.no_tagihan}`} size="lg">
+        <Modal open={!!detailModal} onClose={() => setDetailModal(null)} title={`Tagihan: ${detailModal.no_tagihan}`} size="xl">
           <div className="space-y-4">
+            {/* Header info */}
             <div className="grid grid-cols-2 gap-4 text-sm">
               <div><span className="text-gray-500 dark:text-slate-500">Tanggal:</span> <span className="text-gray-800 dark:text-slate-200 ml-1">{detailModal.tanggal}</span></div>
-              <div><span className="text-gray-500 dark:text-slate-500">Pelanggan:</span> <span className="text-gray-800 dark:text-slate-200 ml-1">{detailModal.pelanggan_nama}</span></div>
+              <div><span className="text-gray-500 dark:text-slate-500">Pelanggan:</span> <span className="text-gray-800 dark:text-slate-200 ml-1 font-medium">{detailModal.pelanggan_nama}</span></div>
               {detailModal.keterangan && <div className="col-span-2"><span className="text-gray-500 dark:text-slate-500">Keterangan:</span> <span className="text-gray-800 dark:text-slate-200 ml-1">{detailModal.keterangan}</span></div>}
             </div>
-            {detailModal.surat_jalan && detailModal.surat_jalan.length > 0 && (
-              <table className="w-full text-sm border-t border-gray-200 dark:border-slate-700/50">
-                <thead><tr className="text-gray-400 dark:text-slate-400 border-b border-gray-200 dark:border-slate-700/30">
-                  <th className="text-left px-3 py-2">No. SJ</th>
-                  <th className="text-left px-3 py-2">Tanggal</th>
-                  <th className="text-left px-3 py-2">Sopir</th>
-                  <th className="text-left px-3 py-2">No. Polisi</th>
-                  <th className="text-left px-3 py-2">Wilayah</th>
-                  <th className="text-right px-3 py-2">Total</th>
-                </tr></thead>
-                <tbody>
-                  {detailModal.surat_jalan.map(sj => (
-                    <tr key={sj.id} className="border-b border-gray-100 dark:border-slate-700/20">
-                      <td className="px-3 py-2 font-mono">{sj.no_surat_jalan}</td>
-                      <td className="px-3 py-2 text-slate-400">{sj.tanggal}</td>
-                      <td className="px-3 py-2 text-slate-400">{sj.sopir_nama}</td>
-                      <td className="px-3 py-2 text-slate-400 font-mono">{sj.no_polisi}</td>
-                      <td className="px-3 py-2 text-slate-400">{sj.wilayah_nama}</td>
-                      <td className="px-3 py-2 text-right font-medium">{fmt(sj.total_penjualan)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-                <tfoot><tr className="border-t border-gray-300 dark:border-slate-600">
-                  <td colSpan={5} className="px-3 py-2 text-right font-medium text-gray-600 dark:text-slate-300">TOTAL TAGIHAN</td>
-                  <td className="px-3 py-2 text-right font-bold text-amber-400">
-                    {fmt(detailModal.surat_jalan.reduce((s, sj) => s + sj.total_penjualan, 0))}
-                  </td>
-                </tr></tfoot>
-              </table>
-            )}
+
+            {detailModal.surat_jalan && detailModal.surat_jalan.length > 0 && (() => {
+              // Group by wilayah → proyek
+              const byWilayah: Record<string, Record<string, SuratJalanRef[]>> = {};
+              for (const sj of detailModal.surat_jalan) {
+                const w = sj.wilayah_nama || 'Tidak Diketahui';
+                const p = sj.proyek_nama || 'Tanpa Proyek';
+                if (!byWilayah[w]) byWilayah[w] = {};
+                if (!byWilayah[w][p]) byWilayah[w][p] = [];
+                byWilayah[w][p].push(sj);
+              }
+              const grandTotal = detailModal.surat_jalan.reduce((s, sj) => s + sj.total_penjualan, 0);
+
+              return (
+                <div className="border-t border-gray-200 dark:border-slate-700/50 pt-3 space-y-5">
+                  {Object.entries(byWilayah).map(([wilayah, proyekMap]) => {
+                    const wilayahTotal = Object.values(proyekMap).flat().reduce((s, sj) => s + sj.total_penjualan, 0);
+                    return (
+                      <div key={wilayah}>
+                        {/* Wilayah header */}
+                        <div className="flex items-center justify-between bg-blue-500/10 border border-blue-500/20 rounded-lg px-3 py-2 mb-2">
+                          <span className="text-sm font-bold text-blue-400">📍 Wilayah: {wilayah}</span>
+                          <span className="text-sm font-semibold text-blue-300">{fmt(wilayahTotal)}</span>
+                        </div>
+
+                        {/* Proyek groups within this wilayah */}
+                        <div className="space-y-3 pl-2">
+                          {Object.entries(proyekMap).map(([proyek, sjList]) => {
+                            const proyekTotal = sjList.reduce((s, sj) => s + sj.total_penjualan, 0);
+                            return (
+                              <div key={proyek} className="border border-gray-200 dark:border-slate-700/50 rounded-lg overflow-hidden">
+                                {/* Proyek sub-header */}
+                                <div className="flex items-center justify-between bg-amber-500/8 dark:bg-amber-500/10 px-3 py-1.5 border-b border-gray-200 dark:border-slate-700/50">
+                                  <span className="text-xs font-semibold text-amber-500 dark:text-amber-400">🏗 Proyek: {proyek}</span>
+                                  <span className="text-xs font-medium text-amber-500 dark:text-amber-400">{fmt(proyekTotal)}</span>
+                                </div>
+
+                                {/* SJ items table */}
+                                <div className="overflow-x-auto">
+                                  <table className="w-full text-xs">
+                                    <thead>
+                                      <tr className="text-gray-400 dark:text-slate-500 border-b border-gray-100 dark:border-slate-700/30 bg-gray-50 dark:bg-slate-800/50">
+                                        <th className="text-left px-3 py-1.5">No. SJ</th>
+                                        <th className="text-left px-3 py-1.5">Tanggal</th>
+                                        <th className="text-left px-3 py-1.5">Sopir / Nopol</th>
+                                        <th className="text-left px-3 py-1.5">Barang</th>
+                                        <th className="text-right px-3 py-1.5">Qty</th>
+                                        <th className="text-center px-3 py-1.5">Sat.</th>
+                                        <th className="text-right px-3 py-1.5">Harga</th>
+                                        <th className="text-right px-3 py-1.5">Subtotal</th>
+                                      </tr>
+                                    </thead>
+                                    <tbody>
+                                      {sjList.map(sj => {
+                                        const items = sj.items || [];
+                                        if (items.length === 0) {
+                                          return (
+                                            <tr key={sj.id} className="border-b border-gray-100 dark:border-slate-700/20">
+                                              <td className="px-3 py-1.5 font-mono font-medium text-gray-700 dark:text-slate-200">{sj.no_surat_jalan}</td>
+                                              <td className="px-3 py-1.5 text-gray-500 dark:text-slate-400">{sj.tanggal}</td>
+                                              <td className="px-3 py-1.5 text-gray-500 dark:text-slate-400">{sj.sopir_nama}<br/><span className="font-mono text-gray-400">{sj.no_polisi}</span></td>
+                                              <td colSpan={4} className="px-3 py-1.5 text-gray-400 italic">-</td>
+                                              <td className="px-3 py-1.5 text-right font-medium text-gray-700 dark:text-slate-200">{fmt(sj.total_penjualan)}</td>
+                                            </tr>
+                                          );
+                                        }
+                                        return items.map((item, idx) => (
+                                          <tr key={`${sj.id}-${idx}`} className="border-b border-gray-100 dark:border-slate-700/20 hover:bg-gray-50 dark:hover:bg-slate-700/20">
+                                            {idx === 0 && (
+                                              <>
+                                                <td rowSpan={items.length} className="px-3 py-1.5 font-mono font-medium text-gray-700 dark:text-slate-200 align-top border-r border-gray-100 dark:border-slate-700/30">{sj.no_surat_jalan}</td>
+                                                <td rowSpan={items.length} className="px-3 py-1.5 text-gray-500 dark:text-slate-400 align-top border-r border-gray-100 dark:border-slate-700/30">{sj.tanggal}</td>
+                                                <td rowSpan={items.length} className="px-3 py-1.5 align-top border-r border-gray-100 dark:border-slate-700/30">
+                                                  <span className="text-gray-600 dark:text-slate-300">{sj.sopir_nama}</span><br/>
+                                                  <span className="font-mono text-gray-400 dark:text-slate-500">{sj.no_polisi}</span>
+                                                </td>
+                                              </>
+                                            )}
+                                            <td className="px-3 py-1.5 text-gray-700 dark:text-slate-200">{item.barang_nama}</td>
+                                            <td className="px-3 py-1.5 text-right text-gray-600 dark:text-slate-300">{item.qty}</td>
+                                            <td className="px-3 py-1.5 text-center text-gray-400 dark:text-slate-500">{item.satuan}</td>
+                                            <td className="px-3 py-1.5 text-right text-gray-600 dark:text-slate-300">{fmt(item.harga + (item.harga_transport || 0))}</td>
+                                            <td className="px-3 py-1.5 text-right font-medium text-gray-700 dark:text-slate-200">{fmt((item.qty || 0) * ((item.harga || 0) + (item.harga_transport || 0)))}</td>
+                                          </tr>
+                                        ));
+                                      })}
+                                    </tbody>
+                                    <tfoot>
+                                      <tr className="border-t border-gray-300 dark:border-slate-600 bg-gray-50 dark:bg-slate-800/50">
+                                        <td colSpan={7} className="px-3 py-1.5 text-right text-xs font-medium text-gray-500 dark:text-slate-400">Subtotal Proyek</td>
+                                        <td className="px-3 py-1.5 text-right font-bold text-amber-500 dark:text-amber-400">{fmt(proyekTotal)}</td>
+                                      </tr>
+                                    </tfoot>
+                                  </table>
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    );
+                  })}
+
+                  {/* Grand total */}
+                  <div className="flex items-center justify-between border-t-2 border-gray-300 dark:border-slate-600 pt-3">
+                    <span className="text-sm font-bold text-gray-700 dark:text-slate-200">TOTAL TAGIHAN ({detailModal.surat_jalan.length} Surat Jalan)</span>
+                    <span className="text-lg font-bold text-amber-400">{fmt(grandTotal)}</span>
+                  </div>
+                </div>
+              );
+            })()}
           </div>
         </Modal>
       )}
