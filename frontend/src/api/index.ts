@@ -46,6 +46,15 @@ export const api = {
         return request<any>(`/harga-jual/lookup?${params}`);
     },
 
+    // Surat Jalan lookup by number
+    lookupSuratJalan: async (no: string): Promise<any | null> => {
+        try {
+            return await request<any>(`/surat-jalan/lookup/${encodeURIComponent(no)}`);
+        } catch {
+            return null;
+        }
+    },
+
     system: {
         backup: async () => {
             const res = await fetch(`${API_BASE}/system/backup`);

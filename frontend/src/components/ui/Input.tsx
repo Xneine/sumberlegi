@@ -11,7 +11,7 @@ interface InputProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, '
   as?: 'input' | 'textarea';
 }
 
-export default function Input({
+const Input = React.forwardRef<HTMLInputElement, InputProps>(function Input({
   label,
   error,
   required = false,
@@ -23,7 +23,7 @@ export default function Input({
   value,
   onChange,
   ...props
-}: InputProps) {
+}, ref) {
   const sizes: Record<string, string> = {
     sm: 'px-3 py-1.5 text-sm',
     md: 'px-3 py-2 text-sm',
@@ -70,6 +70,7 @@ export default function Input({
           </span>
         )}
         <input
+          ref={ref}
           className={`${baseInput} ${requiredStyle} ${errorStyle} ${prefix ? 'pl-12' : ''} ${onClear ? 'pr-8' : ''}`}
           value={value}
           onChange={onChange}
@@ -88,7 +89,9 @@ export default function Input({
       {error && <p className="text-xs text-red-400 mt-1">{error}</p>}
     </div>
   );
-}
+});
+
+export default Input;
 
 // Textarea variant (standalone export for backward compat)
 interface TextareaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {

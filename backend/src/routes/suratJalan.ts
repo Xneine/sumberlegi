@@ -28,6 +28,32 @@ router.get('/', (req, res) => {
     res.json(db.prepare(sql).all(...params));
 });
 
+// Lookup by no_surat_jalan
+router.get('/lookup/:no', (req, res) => {
+    const db = getDb();
+    const sj = db.prepare(
+        `SELECT sj.*, s.nama as sopir_nama, m.no_polisi, pel.nama as pelanggan_nama,
+     w.nama as wilayah_nama, p.nama as proyek_nama
+     FROM surat_jalan sj
+     LEFT JOIN sopir s ON sj.sopir_id = s.id
+     LEFT JOIN mobil m ON sj.mobil_id = m.id
+     LEFT JOIN pelanggan pel ON sj.pelanggan_id = pel.id
+     LEFT JOIN wilayah w ON sj.wilayah_id = w.id
+     LEFT JOIN proyek p ON sj.proyek_id = p.id
+     WHERE sj.no_surat_jalan = ?`
+    ).get(req.params.no) as any;
+    if (!sj) return res.status(404).json({ error: 'Not found' });
+
+    const items = db.prepare(
+        `SELECT si.*, b.nama as barang_nama 
+     FROM surat_jalan_item si 
+     LEFT JOIN barang b ON si.barang_id = b.id
+     WHERE si.surat_jalan_id = ?`
+    ).all(sj.id);
+
+    res.json({ ...sj, items });
+});
+
 // Get single with items
 router.get('/:id', (req, res) => {
     const db = getDb();

@@ -193,6 +193,12 @@ const migrations: Migration[] = [
       }
     },
   },
+  {
+    id: '003_unique_no_surat_jalan',
+    up(database) {
+      database.exec('CREATE UNIQUE INDEX IF NOT EXISTS idx_surat_jalan_no_unique ON surat_jalan(no_surat_jalan)');
+    },
+  },
 ];
 
 export function getDb(): Database.Database {

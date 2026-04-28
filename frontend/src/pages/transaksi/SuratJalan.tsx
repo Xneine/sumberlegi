@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { Search, Plus, Pencil, Trash2, Eye, X } from 'lucide-react';
 import { api } from '../../api';
 import Modal from '../../components/ui/Modal';
@@ -32,6 +32,9 @@ export default function SuratJalanPage() {
   const [editItem, setEditItem] = useState<SuratJalan | null>(null);
   const [deleteItem, setDeleteItem] = useState<SuratJalan | null>(null);
   const [form, setForm] = useState(emptyForm);
+  const [lookupLoading, setLookupLoading] = useState(false);
+  const [viewingExisting, setViewingExisting] = useState<SuratJalan | null>(null);
+  const tanggalRef = useRef<HTMLInputElement>(null);
 
   // FK lists
   const [sopirList, setSopirList] = useState<Option[]>([]);
@@ -72,8 +75,53 @@ export default function SuratJalanPage() {
 
   const openAdd = () => {
     setEditItem(null);
+    setViewingExisting(null);
     setForm({ ...emptyForm, tanggal: new Date().toISOString().slice(0, 10) });
     setModalOpen(true);
+  };
+
+  const handleNoSJKeyDown = async (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    const no = form.no_surat_jalan.trim();
+    if (!no) {
+      tanggalRef.current?.focus();
+      return;
+    }
+    setLookupLoading(true);
+    try {
+      const result = await api.lookupSuratJalan(no);
+      if (result) {
+        // Found — populate form with existing data (view mode)
+        setViewingExisting(result);
+        setEditItem(null);
+        setForm({
+          no_surat_jalan: result.no_surat_jalan,
+          sopir_id: result.sopir_id,
+          mobil_id: result.mobil_id,
+          pelanggan_id: result.pelanggan_id,
+          wilayah_id: result.wilayah_id,
+          proyek_id: result.proyek_id || 0,
+          tanggal: result.tanggal,
+          harga_transport: result.harga_transport,
+          items: (result.items || []).map((it: any) => ({ ...it, harga_transport: it.harga_transport || 0 })),
+        });
+      } else {
+        // Not found — act like Tab, move to next field
+        setViewingExisting(null);
+        tanggalRef.current?.focus();
+      }
+    } catch {
+      tanggalRef.current?.focus();
+    } finally {
+      setLookupLoading(false);
+    }
+  };
+
+  const resetToNew = () => {
+    setViewingExisting(null);
+    setEditItem(null);
+    setForm({ ...emptyForm, tanggal: new Date().toISOString().slice(0, 10) });
   };
 
   const openEdit = async (item: SuratJalan) => {
@@ -294,16 +342,39 @@ export default function SuratJalanPage() {
       )}
 
       {/* Create/Edit Modal */}
-      <Modal open={modalOpen} onClose={() => setModalOpen(false)} title={editItem ? 'Edit Surat Jalan' : 'Buat Surat Jalan'} size="xl">
+      <Modal open={modalOpen} onClose={() => { setModalOpen(false); setViewingExisting(null); }} title={viewingExisting ? `Lihat SJ: ${viewingExisting.no_surat_jalan}` : editItem ? 'Edit Surat Jalan' : 'Buat Surat Jalan'} size="xl">
         <div className="space-y-4">
+          {viewingExisting && (
+            <div className="flex items-center justify-between bg-blue-500/10 border border-blue-500/30 rounded-lg px-4 py-2.5">
+              <span className="text-sm text-blue-400 font-medium">📋 Menampilkan Surat Jalan yang sudah ada (read-only)</span>
+              <button onClick={resetToNew} className="text-xs bg-amber-500 hover:bg-amber-600 text-white px-3 py-1 rounded-md transition-colors">Buat Baru</button>
+            </div>
+          )}
           <div className="grid grid-cols-3 gap-4">
-            <Input label="No. Surat Jalan" required value={form.no_surat_jalan}
-              onChange={e => setForm({ ...form, no_surat_jalan: e.target.value })} />
+            <div className="space-y-1">
+              <label className="block text-sm font-medium text-gray-600 dark:text-slate-300">
+                No. Surat Jalan <span className="text-amber-500 dark:text-amber-400 ml-1">*</span>
+              </label>
+              <div className="relative">
+                <input
+                  value={form.no_surat_jalan}
+                  onChange={e => { setForm({ ...form, no_surat_jalan: e.target.value }); if (viewingExisting) setViewingExisting(null); }}
+                  onKeyDown={handleNoSJKeyDown}
+                  disabled={!!editItem || lookupLoading}
+                  placeholder="Ketik lalu tekan Enter untuk cek..."
+                  className={`w-full px-3 py-2 text-sm rounded-lg border transition-colors focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent bg-amber-400/20 border-amber-400/40 text-gray-800 dark:text-white placeholder:text-amber-600/50 dark:placeholder:text-amber-200/50 ${lookupLoading ? 'opacity-50' : ''}`}
+                />
+                {lookupLoading && (
+                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-amber-400 animate-pulse">Mencari...</span>
+                )}
+              </div>
+              <p className="text-[11px] text-gray-400 dark:text-slate-500">Tekan Enter untuk mengecek</p>
+            </div>
             <Input label="Tanggal" type="date" required value={form.tanggal}
-              onChange={e => setForm({ ...form, tanggal: e.target.value })} />
+              onChange={e => setForm({ ...form, tanggal: e.target.value })} ref={tanggalRef} disabled={!!viewingExisting} />
             <div>
               <label className="block text-sm font-medium text-gray-600 dark:text-slate-300 mb-1">Pelanggan <span className="text-amber-400">*</span></label>
-              <select value={form.pelanggan_id} onChange={e => {
+              <select value={form.pelanggan_id} disabled={!!viewingExisting} onChange={e => {
                   const newId = Number(e.target.value);
                   const p = form.proyek_id ? proyekList.find(x => x.id === form.proyek_id) : null;
                   setForm({ ...form, pelanggan_id: newId, proyek_id: (p && p.pelanggan_id !== newId) ? 0 : form.proyek_id });
@@ -317,7 +388,7 @@ export default function SuratJalanPage() {
           <div className="grid grid-cols-3 gap-4">
             <div>
               <label className="block text-sm font-medium text-gray-600 dark:text-slate-300 mb-1">Wilayah <span className="text-amber-400">*</span></label>
-              <select value={form.wilayah_id} onChange={e => {
+              <select value={form.wilayah_id} disabled={!!viewingExisting} onChange={e => {
                   const newId = Number(e.target.value);
                   const p = form.proyek_id ? proyekList.find(x => x.id === form.proyek_id) : null;
                   setForm({ ...form, wilayah_id: newId, proyek_id: (p && p.wilayah_id !== newId) ? 0 : form.proyek_id });
@@ -329,7 +400,7 @@ export default function SuratJalanPage() {
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-600 dark:text-slate-300 mb-1">Proyek <span className="text-amber-400">*</span></label>
-              <select value={form.proyek_id} onChange={e => {
+              <select value={form.proyek_id} disabled={!!viewingExisting} onChange={e => {
                   const pId = Number(e.target.value);
                   const selectedProyek = pId ? proyekList.find((p: any) => p.id === pId) : null;
                   if (selectedProyek) {
@@ -345,7 +416,7 @@ export default function SuratJalanPage() {
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-600 dark:text-slate-300 mb-1">Sopir <span className="text-amber-400">*</span></label>
-              <select value={form.sopir_id} onChange={e => setForm({ ...form, sopir_id: Number(e.target.value) })}
+              <select value={form.sopir_id} disabled={!!viewingExisting} onChange={e => setForm({ ...form, sopir_id: Number(e.target.value) })}
                 className="w-full bg-gray-100 border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-700 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-200 focus:outline-none focus:border-amber-500/50">
                 <option value={0}>-- Pilih --</option>
                 {sopirList.map(s => <option key={s.id} value={s.id}>{s.nama}</option>)}
@@ -355,7 +426,7 @@ export default function SuratJalanPage() {
           <div className="grid grid-cols-3 gap-4">
             <div>
               <label className="block text-sm font-medium text-gray-600 dark:text-slate-300 mb-1">No. Polisi <span className="text-amber-400">*</span></label>
-              <select value={form.mobil_id} onChange={e => setForm({ ...form, mobil_id: Number(e.target.value) })}
+              <select value={form.mobil_id} disabled={!!viewingExisting} onChange={e => setForm({ ...form, mobil_id: Number(e.target.value) })}
                 className="w-full bg-gray-100 border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-700 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-200 focus:outline-none focus:border-amber-500/50">
                 <option value={0}>-- Pilih --</option>
                 {mobilList.map((m: any) => <option key={m.id} value={m.id}>{m.no_polisi} — {m.merk}</option>)}
@@ -367,7 +438,7 @@ export default function SuratJalanPage() {
           <div className="border-t border-gray-200 dark:border-slate-700/50 pt-4">
             <div className="flex items-center justify-between mb-3">
               <h4 className="text-sm font-medium text-gray-600 dark:text-slate-300">Barang</h4>
-              <button onClick={addItem} className="text-xs text-amber-400 hover:text-amber-300 flex items-center gap-1"><Plus size={14} /> Tambah Barang</button>
+              <button onClick={addItem} disabled={!!viewingExisting} className="text-xs text-amber-400 hover:text-amber-300 flex items-center gap-1 disabled:opacity-50 disabled:cursor-not-allowed"><Plus size={14} /> Tambah Barang</button>
             </div>
             {form.items.length > 0 && (
               <table className="w-full text-sm">
@@ -442,10 +513,14 @@ export default function SuratJalanPage() {
           </div>
 
           <div className="flex justify-end gap-2 pt-2">
-            <Button variant="secondary" onClick={() => setModalOpen(false)}>Batal</Button>
-            <Button onClick={save} disabled={!form.no_surat_jalan || !form.sopir_id || !form.mobil_id || !form.pelanggan_id || !form.wilayah_id || !form.proyek_id}>
-              {editItem ? 'Update' : 'Simpan'}
-            </Button>
+            <Button variant="secondary" onClick={() => { setModalOpen(false); setViewingExisting(null); }}>Batal</Button>
+            {viewingExisting ? (
+              <Button onClick={() => { openEdit(viewingExisting); setViewingExisting(null); }}>Edit Surat Jalan Ini</Button>
+            ) : (
+              <Button onClick={save} disabled={!form.no_surat_jalan || !form.sopir_id || !form.mobil_id || !form.pelanggan_id || !form.wilayah_id || !form.proyek_id}>
+                {editItem ? 'Update' : 'Simpan'}
+              </Button>
+            )}
           </div>
         </div>
       </Modal>
