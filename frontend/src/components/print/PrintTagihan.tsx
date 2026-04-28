@@ -68,7 +68,7 @@ const PrintTagihan = forwardRef<HTMLDivElement, { data: TagihanPrintData }>(({ d
             width: 9.5in;
             height: 5.5in;
             page-break-after: always;
-            padding: 6mm 10mm 10mm 10mm !important;
+            padding: 3mm 6mm 9mm 6mm !important;
             margin: 0 !important;
             box-sizing: border-box;
             overflow: hidden;
@@ -78,12 +78,13 @@ const PrintTagihan = forwardRef<HTMLDivElement, { data: TagihanPrintData }>(({ d
           }
           .page-footer {
             position: absolute;
-            bottom: 4mm;
-            left: 10mm;
-            right: 10mm;
+            bottom: 3mm;
+            right: 6mm;
             display: flex !important;
-            justify-content: space-between;
-            font-size: 11px;
+            justify-content: flex-end;
+            width: auto;
+            font-size: 10px;
+            text-align: right;
           }
         }
       `}</style>
@@ -94,7 +95,7 @@ const PrintTagihan = forwardRef<HTMLDivElement, { data: TagihanPrintData }>(({ d
         return (
           <div key={pageIdx} className="print-page">
             {/* Header */}
-            <div style={{ textAlign: 'center', marginBottom: 6, borderBottom: '2px solid #000', paddingBottom: 4 }}>
+            <div style={{ textAlign: 'center', marginBottom: 4, borderBottom: '2px solid #000', paddingBottom: 3 }}>
               <h1 style={{ fontSize: 22, fontWeight: 'bold', margin: 0 }}>TAGIHAN - SUMBER LEGI</h1>
             </div>
 
