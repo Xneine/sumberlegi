@@ -214,11 +214,11 @@ const migrations: Migration[] = [
         }
 
         let version = Math.max(duplicateCounts.get(originalNumber) ?? 1, 1) + 1;
-        let nextNumber = `${originalNumber} - v${version}`;
+        let nextNumber = `${originalNumber}-v${version}`;
 
         while (usedNumbers.has(nextNumber) || existingNumbers.has(nextNumber)) {
           version += 1;
-          nextNumber = `${originalNumber} - v${version}`;
+          nextNumber = `${originalNumber}-v${version}`;
         }
 
         updateNumber.run(nextNumber, row.id);
