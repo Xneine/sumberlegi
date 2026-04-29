@@ -196,6 +196,37 @@ const migrations: Migration[] = [
   {
     id: '003_unique_no_surat_jalan',
     up(database) {
+      const rows = database
+        .prepare('SELECT id, no_surat_jalan FROM surat_jalan ORDER BY id ASC')
+        .all() as { id: number; no_surat_jalan: string }[];
+      const existingNumbers = new Set(rows.map((row) => row.no_surat_jalan));
+      const usedNumbers = new Set<string>();
+      const duplicateCounts = new Map<string, number>();
+      const updateNumber = database.prepare('UPDATE surat_jalan SET no_surat_jalan = ? WHERE id = ?');
+
+      for (const row of rows) {
+        const originalNumber = row.no_surat_jalan;
+
+        if (!usedNumbers.has(originalNumber)) {
+          usedNumbers.add(originalNumber);
+          duplicateCounts.set(originalNumber, Math.max(duplicateCounts.get(originalNumber) ?? 1, 1));
+          continue;
+        }
+
+        let version = Math.max(duplicateCounts.get(originalNumber) ?? 1, 1) + 1;
+        let nextNumber = `${originalNumber} - v${version}`;
+
+        while (usedNumbers.has(nextNumber) || existingNumbers.has(nextNumber)) {
+          version += 1;
+          nextNumber = `${originalNumber} - v${version}`;
+        }
+
+        updateNumber.run(nextNumber, row.id);
+        existingNumbers.add(nextNumber);
+        usedNumbers.add(nextNumber);
+        duplicateCounts.set(originalNumber, version);
+      }
+
       database.exec('CREATE UNIQUE INDEX IF NOT EXISTS idx_surat_jalan_no_unique ON surat_jalan(no_surat_jalan)');
     },
   },
