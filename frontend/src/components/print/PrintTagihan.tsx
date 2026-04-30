@@ -71,7 +71,7 @@ function HalfPage({
         Proyek : {proyek}
       </div>
 
-      <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12 }}>
+      <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14 }}>
         <thead>
           <tr style={{ borderBottom: '1px solid #000' }}>
             <th style={{ textAlign: 'left', padding: '2px 4px' }}>Tanggal</th>
@@ -179,7 +179,7 @@ const PrintTagihan = forwardRef<HTMLDivElement, { data: TagihanPrintData }>(({ d
             margin: 0 !important;
             padding: 0 !important;
             font-family: 'Courier New', monospace;
-            font-size: 12px;
+            font-size: 14px;
             color: #000;
             background: #fff;
             z-index: 99999;
