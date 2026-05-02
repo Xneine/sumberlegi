@@ -108,14 +108,14 @@ function HalfPage({
 
       <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
         <div>
-          <table style={{ fontSize: 13 }}>
+          <table style={{ fontSize: 14 }}>
             <tbody>
               <tr><td>Tagihan</td><td style={{ padding: '0 8px' }}>:</td><td>{data.tanggal}</td></tr>
             </tbody>
           </table>
         </div>
         <div style={{ border: '1px solid #000', padding: '4px 12px' }}>
-          <table style={{ fontSize: 13 }}>
+          <table style={{ fontSize: 14 }}>
             <tbody>
               <tr><td>Nama Pelanggan</td><td style={{ padding: '0 8px' }}>:</td><td style={{ fontWeight: 'bold' }}>{data.pelanggan_nama}</td></tr>
               <tr><td>Alamat</td><td style={{ padding: '0 8px' }}>:</td><td>{data.pelanggan_alamat || data.pelanggan_kota || '-'}</td></tr>
@@ -127,8 +127,8 @@ function HalfPage({
 
       {/* Jumlah Tagihan grand total */}
       <div style={{ textAlign: 'center', marginBottom: 6 }}>
-        <span style={{ fontWeight: 'bold', fontSize: 14 }}>Jumlah Tagihan : Rp.</span>
-        <span style={{ fontWeight: 'bold', marginLeft: 12, fontSize: 16 }}>{fmt(grandTotal)}</span>
+        <span style={{ fontWeight: 'bold', fontSize: 15 }}>Jumlah Tagihan : Rp.</span>
+        <span style={{ fontWeight: 'bold', marginLeft: 12, fontSize: 17 }}>{fmt(grandTotal)}</span>
       </div>
 
       {/* Proyek section */}
@@ -136,7 +136,7 @@ function HalfPage({
         Proyek : {half.proyek}{!half.isFirstOfProyek ? ' (lanjutan)' : ''}
       </div>
 
-      <table className="tagihan-items" style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
+      <table className="tagihan-items" style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14 }}>
         <colgroup>
           <col style={{ width: '12%' }} />
           <col style={{ width: '12%' }} />
@@ -187,9 +187,9 @@ function HalfPage({
         {half.showTotal && (
           <tfoot>
             <tr style={{ borderTop: '1px solid #000' }}>
-              <td colSpan={5}></td>
+              <td colSpan={4}></td>
               <td colSpan={2} style={{ padding: '2px 4px', textAlign: 'right', fontWeight: 'bold' }}>Total Proyek : Rp.</td>
-              <td style={{ padding: '2px 4px', textAlign: 'right', fontWeight: 'bold' }}>{fmt(half.groupTotal)}</td>
+              <td colSpan={2} style={{ padding: '2px 4px', textAlign: 'right', fontWeight: 'bold' }}>{fmt(half.groupTotal)}</td>
             </tr>
           </tfoot>
         )}
