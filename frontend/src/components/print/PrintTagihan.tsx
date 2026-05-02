@@ -187,8 +187,8 @@ function HalfPage({
         {half.showTotal && (
           <tfoot>
             <tr style={{ borderTop: '1px solid #000' }}>
-              <td colSpan={4}></td>
-              <td colSpan={2} style={{ padding: '6px 4px 2px', textAlign: 'right', fontWeight: 'bold' }}>Total Proyek : Rp.</td>
+              <td colSpan={3}></td>
+              <td colSpan={3} style={{ padding: '6px 4px 2px', textAlign: 'right', fontWeight: 'bold' }}>Total Proyek : Rp.</td>
               <td colSpan={2} style={{ padding: '6px 4px 2px', textAlign: 'right', fontWeight: 'bold' }}>{fmt(half.groupTotal)}</td>
             </tr>
           </tfoot>
