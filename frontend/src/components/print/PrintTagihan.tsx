@@ -15,6 +15,7 @@ interface TagihanPrintData {
 }
 
 const fmt = (v: number) => v.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const fmtMoney = (v: number) => v.toLocaleString('id-ID', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
 const fmtDate = (d: string) => {
   const dt = new Date(d);
   const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -128,7 +129,7 @@ function HalfPage({
       {/* Jumlah Tagihan grand total */}
       <div style={{ textAlign: 'center', marginBottom: 6 }}>
         <span style={{ fontWeight: 'bold', fontSize: 15 }}>Jumlah Tagihan : Rp.</span>
-        <span style={{ fontWeight: 'bold', marginLeft: 12, fontSize: 17 }}>{fmt(grandTotal)}</span>
+        <span style={{ fontWeight: 'bold', marginLeft: 12, fontSize: 17 }}>{fmtMoney(grandTotal)}</span>
       </div>
 
       {/* Proyek section */}
@@ -178,9 +179,9 @@ function HalfPage({
               )}
               <td style={{ padding: '2px 4px' }}>{row.barangNama}</td>
               <td style={{ padding: '2px 4px', textAlign: 'right' }}>{row.qty ? fmt(row.qty) : ''}</td>
-              <td style={{ padding: '2px 4px', textAlign: 'right' }}>{row.harga ? fmt(row.harga) : ''}</td>
+              <td style={{ padding: '2px 4px', textAlign: 'right' }}>{row.harga ? fmtMoney(row.harga) : ''}</td>
               <td style={{ padding: '2px 4px', textAlign: 'center' }}>{row.satuan !== '-' ? row.satuan : ''}</td>
-              <td style={{ padding: '2px 4px', textAlign: 'right' }}>{row.subtotal ? fmt(row.subtotal) : ''}</td>
+              <td style={{ padding: '2px 4px', textAlign: 'right' }}>{row.subtotal ? fmtMoney(row.subtotal) : ''}</td>
             </tr>
           ))}
         </tbody>
@@ -189,7 +190,7 @@ function HalfPage({
             <tr style={{ borderTop: '1px solid #000' }}>
               <td colSpan={3}></td>
               <td colSpan={3} style={{ padding: '6px 4px 2px', textAlign: 'right', fontWeight: 'bold' }}>Total Proyek : Rp.</td>
-              <td colSpan={2} style={{ padding: '6px 4px 2px', textAlign: 'right', fontWeight: 'bold' }}>{fmt(half.groupTotal)}</td>
+              <td colSpan={2} style={{ padding: '6px 4px 2px', textAlign: 'right', fontWeight: 'bold' }}>{fmtMoney(half.groupTotal)}</td>
             </tr>
           </tfoot>
         )}
