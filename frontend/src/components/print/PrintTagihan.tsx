@@ -115,7 +115,7 @@ function HalfPage({
         <div>
           <table style={{ fontSize: 14 }}>
             <tbody>
-              <tr><td>Tagihan</td><td style={{ padding: '0 8px' }}>:</td><td>{data.tanggal}</td></tr>
+              <tr><td>Tagihan</td><td style={{ padding: '0 8px' }}>:</td><td>{data.tanggal.split('-').reverse().join('-')}</td></tr>
             </tbody>
           </table>
         </div>
@@ -314,7 +314,7 @@ const PrintTagihan = forwardRef<HTMLDivElement, { data: TagihanPrintData }>(({ d
             width: 100%;
             margin: 0 !important;
             padding: 0 !important;
-            font-family: 'Courier New', monospace;
+            font-family: Arial, 'Liberation Sans', Helvetica, sans-serif;
             font-size: 14px;
             color: #000;
             background: #fff;
