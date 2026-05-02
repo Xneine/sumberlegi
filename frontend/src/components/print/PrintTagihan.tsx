@@ -21,6 +21,10 @@ const fmtDate = (d: string) => {
   const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   return `${String(dt.getDate()).padStart(2,'0')}-${months[dt.getMonth()]}-${String(dt.getFullYear()).slice(-2)}`;
 };
+const shortSatuan = (s: string) => {
+  if (s.toLowerCase() === 'ritase') return 'RIT';
+  return s;
+};
 
 /**
  * Flatten all items for a project into printable rows.
@@ -134,7 +138,7 @@ function HalfPage({
 
       {/* Proyek section */}
       <div style={{ fontWeight: 'bold', marginBottom: 4, borderBottom: '1px solid #000', paddingBottom: 2 }}>
-        Proyek : {half.proyek}{!half.isFirstOfProyek ? ' (lanjutan)' : ''}
+        Proyek : {half.proyek}
       </div>
 
       <table className="tagihan-items" style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14 }}>
@@ -142,11 +146,11 @@ function HalfPage({
           <col style={{ width: '12%' }} />
           <col style={{ width: '11%' }} />
           <col style={{ width: '12%' }} />
-          <col style={{ width: '24%' }} />
+          <col style={{ width: '26%' }} />
           <col style={{ width: '8%' }} />
-          <col style={{ width: '12%' }} />
+          <col style={{ width: '11%' }} />
           <col style={{ width: '9%' }} />
-          <col style={{ width: '12%' }} />
+          <col style={{ width: '11%' }} />
         </colgroup>
         <thead>
           <tr style={{ borderBottom: '1px solid #000' }}>
@@ -180,7 +184,7 @@ function HalfPage({
               <td style={{ padding: '2px 4px' }}>{row.barangNama}</td>
               <td style={{ padding: '2px 4px', textAlign: 'right' }}>{row.qty ? fmt(row.qty) : ''}</td>
               <td style={{ padding: '2px 4px', textAlign: 'right' }}>{row.harga ? fmtMoney(row.harga) : ''}</td>
-              <td style={{ padding: '2px 4px', textAlign: 'center' }}>{row.satuan !== '-' ? row.satuan : ''}</td>
+              <td style={{ padding: '2px 4px', textAlign: 'center' }}>{row.satuan !== '-' ? shortSatuan(row.satuan) : ''}</td>
               <td style={{ padding: '2px 4px', textAlign: 'right' }}>{row.subtotal ? fmtMoney(row.subtotal) : ''}</td>
             </tr>
           ))}
