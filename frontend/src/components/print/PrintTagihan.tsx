@@ -327,7 +327,7 @@ const PrintTagihan = forwardRef<HTMLDivElement, { data: TagihanPrintData }>(({ d
             position: relative;
             width: 9.5in;
             height: 5.5in;
-            padding: 4mm 10mm 10mm 10mm !important;
+            padding: 4mm 15mm 10mm 10mm !important;
             box-sizing: border-box;
             overflow: hidden;
           }
