@@ -136,7 +136,17 @@ function HalfPage({
         Proyek : {half.proyek}{!half.isFirstOfProyek ? ' (lanjutan)' : ''}
       </div>
 
-      <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14 }}>
+      <table className="tagihan-items" style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
+        <colgroup>
+          <col style={{ width: '12%' }} />
+          <col style={{ width: '12%' }} />
+          <col style={{ width: '12%' }} />
+          <col style={{ width: '22%' }} />
+          <col style={{ width: '8%' }} />
+          <col style={{ width: '13%' }} />
+          <col style={{ width: '9%' }} />
+          <col style={{ width: '12%' }} />
+        </colgroup>
         <thead>
           <tr style={{ borderBottom: '1px solid #000' }}>
             <th style={{ textAlign: 'left', padding: '2px 4px' }}>Tanggal</th>
@@ -177,8 +187,8 @@ function HalfPage({
         {half.showTotal && (
           <tfoot>
             <tr style={{ borderTop: '1px solid #000' }}>
-              <td colSpan={6}></td>
-              <td style={{ padding: '2px 4px', textAlign: 'right', fontWeight: 'bold' }}>Total Proyek : Rp.</td>
+              <td colSpan={5}></td>
+              <td colSpan={2} style={{ padding: '2px 4px', textAlign: 'right', fontWeight: 'bold' }}>Total Proyek : Rp.</td>
               <td style={{ padding: '2px 4px', textAlign: 'right', fontWeight: 'bold' }}>{fmt(half.groupTotal)}</td>
             </tr>
           </tfoot>
@@ -271,7 +281,7 @@ const PrintTagihan = forwardRef<HTMLDivElement, { data: TagihanPrintData }>(({ d
 
   const totalHalfPages = halfPages.length;
 
-  // Pair half-pages into physical pages (2 halves per page)
+  // Pair half-pages into one physical print page: top 50% and bottom 50%.
   const physicalPages: HalfPageData[][] = [];
   for (let i = 0; i < halfPages.length; i += 2) {
     physicalPages.push(halfPages.slice(i, i + 2));
@@ -307,32 +317,56 @@ const PrintTagihan = forwardRef<HTMLDivElement, { data: TagihanPrintData }>(({ d
           }
           @page { size: 9.5in 11in portrait; margin: 0; }
 
-          /* Satu lembar fisik = 9.5" x 11" */
+          /*
+            One browser print page = one physical sheet.
+            Use viewport height so the split follows the selected printer paper size
+            instead of being scaled down from a hard-coded 9.5in x 11in layout.
+          */
           .print-page {
             width: 9.5in;
-            height: 11in;
+            max-width: 100vw;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
             page-break-after: always;
+            break-after: page;
             margin: 0 !important;
             padding: 0 !important;
             box-sizing: border-box;
-            display: flex;
-            flex-direction: column;
+            overflow: hidden;
           }
           .print-page:last-child {
             page-break-after: auto;
           }
 
-          /* Setengah lembar = 9.5" x 5.5" — satu proyek per half */
+          /* Each invoice occupies exactly half of the physical printed sheet. */
           .half-page {
             position: relative;
             width: 9.5in;
-            height: 5.5in;
-            padding: 4mm 15mm 10mm 10mm !important;
+            max-width: 100%;
+            height: 50%;
+            min-height: 50%;
+            max-height: 50%;
+            flex: 0 0 50%;
+            padding: 8mm 15mm 8mm 10mm !important;
             box-sizing: border-box;
             overflow: hidden;
           }
 
-          /* Garis potong di tengah lembar */
+          .tagihan-items {
+            table-layout: fixed;
+            line-height: 1.18;
+          }
+
+          .tagihan-items th,
+          .tagihan-items td {
+            white-space: nowrap !important;
+            overflow: hidden !important;
+            text-overflow: clip !important;
+            word-break: normal !important;
+            overflow-wrap: normal !important;
+          }
+
           .half-page:first-child {
             border-bottom: 1px dashed #aaa;
           }
@@ -340,25 +374,24 @@ const PrintTagihan = forwardRef<HTMLDivElement, { data: TagihanPrintData }>(({ d
           .half-footer {
             position: absolute;
             bottom: 3mm;
-            right: 10mm;
+            right: 15mm;
             font-size: 10px;
             text-align: right;
           }
         }
       `}</style>
 
-      {/* Render satu .print-page per pasangan half-pages */}
+      {/* Render two invoice halves per physical print page. */}
       {physicalPages.map((pair, pageIdx) => (
         <div key={pageIdx} className="print-page">
           {pair.map((half, halfIdx) => {
             const globalHalfIdx = pageIdx * 2 + halfIdx;
-            const halfLabel = `Halaman ${globalHalfIdx + 1}`;
             return (
               <HalfPage
                 key={`${half.proyek}-${globalHalfIdx}`}
                 data={data}
                 half={half}
-                halfLabel={halfLabel}
+                halfLabel={`Halaman ${globalHalfIdx + 1}`}
                 totalHalaman={totalHalfPages}
                 grandTotal={grandTotal}
               />
