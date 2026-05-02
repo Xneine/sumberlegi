@@ -139,11 +139,11 @@ function HalfPage({
       <table className="tagihan-items" style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14 }}>
         <colgroup>
           <col style={{ width: '12%' }} />
+          <col style={{ width: '11%' }} />
           <col style={{ width: '12%' }} />
-          <col style={{ width: '12%' }} />
-          <col style={{ width: '22%' }} />
+          <col style={{ width: '24%' }} />
           <col style={{ width: '8%' }} />
-          <col style={{ width: '13%' }} />
+          <col style={{ width: '12%' }} />
           <col style={{ width: '9%' }} />
           <col style={{ width: '12%' }} />
         </colgroup>
@@ -154,7 +154,7 @@ function HalfPage({
             <th style={{ textAlign: 'left', padding: '2px 4px' }}>Nopol</th>
             <th style={{ textAlign: 'left', padding: '2px 4px' }}>Nama Barang</th>
             <th style={{ textAlign: 'right', padding: '2px 4px' }}>Qty</th>
-            <th style={{ textAlign: 'right', padding: '2px 4px' }}>Harga (Rp.)</th>
+            <th style={{ textAlign: 'right', padding: '2px 4px' }}>Harga</th>
             <th style={{ textAlign: 'center', padding: '2px 4px' }}>Satuan</th>
             <th style={{ textAlign: 'right', padding: '2px 4px' }}>Subtotal</th>
           </tr>
@@ -348,7 +348,7 @@ const PrintTagihan = forwardRef<HTMLDivElement, { data: TagihanPrintData }>(({ d
             min-height: 50%;
             max-height: 50%;
             flex: 0 0 50%;
-            padding: 8mm 15mm 8mm 10mm !important;
+            padding: 8mm 12mm 8mm 10mm !important;
             box-sizing: border-box;
             overflow: hidden;
           }
@@ -387,7 +387,7 @@ const PrintTagihan = forwardRef<HTMLDivElement, { data: TagihanPrintData }>(({ d
           .half-footer {
             position: absolute;
             bottom: 3mm;
-            right: 15mm;
+            right: 12mm;
             font-size: 10px;
             text-align: right;
           }
