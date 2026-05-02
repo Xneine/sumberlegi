@@ -106,7 +106,7 @@ function HalfPage({
         <h1 style={{ fontSize: 22, fontWeight: 'bold', margin: 0 }}>TAGIHAN - SUMBER LEGI</h1>
       </div>
 
-      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
+      <div className="tagihan-meta" style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 12 }}>
         <div>
           <table style={{ fontSize: 14 }}>
             <tbody>
@@ -164,23 +164,23 @@ function HalfPage({
             <tr key={idx}>
               {row.sjRowSpan !== undefined && (
                 <>
-                  <td style={{ padding: '1px 4px', verticalAlign: 'top' }}>{row.tanggal}</td>
-                  <td style={{ padding: '1px 4px', verticalAlign: 'top' }}>{row.noSJ}</td>
-                  <td style={{ padding: '1px 4px', verticalAlign: 'top' }}>{row.nopol}</td>
+                  <td style={{ padding: '2px 4px', verticalAlign: 'top' }}>{row.tanggal}</td>
+                  <td style={{ padding: '2px 4px', verticalAlign: 'top' }}>{row.noSJ}</td>
+                  <td style={{ padding: '2px 4px', verticalAlign: 'top' }}>{row.nopol}</td>
                 </>
               )}
               {row.sjRowSpan === undefined && (
                 <>
-                  <td style={{ padding: '1px 4px' }}></td>
-                  <td style={{ padding: '1px 4px' }}></td>
-                  <td style={{ padding: '1px 4px' }}></td>
+                  <td style={{ padding: '2px 4px' }}></td>
+                  <td style={{ padding: '2px 4px' }}></td>
+                  <td style={{ padding: '2px 4px' }}></td>
                 </>
               )}
-              <td style={{ padding: '1px 4px' }}>{row.barangNama}</td>
-              <td style={{ padding: '1px 4px', textAlign: 'right' }}>{row.qty ? fmt(row.qty) : ''}</td>
-              <td style={{ padding: '1px 4px', textAlign: 'right' }}>{row.harga ? fmt(row.harga) : ''}</td>
-              <td style={{ padding: '1px 4px', textAlign: 'center' }}>{row.satuan !== '-' ? row.satuan : ''}</td>
-              <td style={{ padding: '1px 4px', textAlign: 'right' }}>{row.subtotal ? fmt(row.subtotal) : ''}</td>
+              <td style={{ padding: '2px 4px' }}>{row.barangNama}</td>
+              <td style={{ padding: '2px 4px', textAlign: 'right' }}>{row.qty ? fmt(row.qty) : ''}</td>
+              <td style={{ padding: '2px 4px', textAlign: 'right' }}>{row.harga ? fmt(row.harga) : ''}</td>
+              <td style={{ padding: '2px 4px', textAlign: 'center' }}>{row.satuan !== '-' ? row.satuan : ''}</td>
+              <td style={{ padding: '2px 4px', textAlign: 'right' }}>{row.subtotal ? fmt(row.subtotal) : ''}</td>
             </tr>
           ))}
         </tbody>
@@ -188,8 +188,8 @@ function HalfPage({
           <tfoot>
             <tr style={{ borderTop: '1px solid #000' }}>
               <td colSpan={4}></td>
-              <td colSpan={2} style={{ padding: '2px 4px', textAlign: 'right', fontWeight: 'bold' }}>Total Proyek : Rp.</td>
-              <td colSpan={2} style={{ padding: '2px 4px', textAlign: 'right', fontWeight: 'bold' }}>{fmt(half.groupTotal)}</td>
+              <td colSpan={2} style={{ padding: '6px 4px 2px', textAlign: 'right', fontWeight: 'bold' }}>Total Proyek : Rp.</td>
+              <td colSpan={2} style={{ padding: '6px 4px 2px', textAlign: 'right', fontWeight: 'bold' }}>{fmt(half.groupTotal)}</td>
             </tr>
           </tfoot>
         )}
@@ -358,6 +358,10 @@ const PrintTagihan = forwardRef<HTMLDivElement, { data: TagihanPrintData }>(({ d
             line-height: 1.18;
           }
 
+          .tagihan-meta {
+            margin-bottom: 12px !important;
+          }
+
           .tagihan-items th,
           .tagihan-items td {
             white-space: nowrap !important;
@@ -365,6 +369,15 @@ const PrintTagihan = forwardRef<HTMLDivElement, { data: TagihanPrintData }>(({ d
             text-overflow: clip !important;
             word-break: normal !important;
             overflow-wrap: normal !important;
+          }
+
+          .tagihan-items th,
+          .tagihan-items tbody td {
+            padding: 2px 4px !important;
+          }
+
+          .tagihan-items tfoot td {
+            padding: 6px 4px 2px !important;
           }
 
           .half-page:first-child {
