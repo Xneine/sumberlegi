@@ -36,6 +36,7 @@ export default function SuratTagihanPage() {
   const [formKeterangan, setFormKeterangan] = useState('');
 
   const fmt = (v: number) => `Rp. ${v.toLocaleString('id-ID')}`;
+  const fmtDate = (d: string) => { const p = d.split('-'); return p.length === 3 ? `${p[2]}-${p[1]}-${p[0]}` : d; };
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -141,7 +142,7 @@ export default function SuratTagihanPage() {
             ) : data.map(item => (
               <tr key={item.id} className="border-b border-gray-100 hover:bg-gray-50 dark:border-slate-700/30 dark:hover:bg-slate-700/20">
                 <td className="px-4 py-3 font-medium font-mono">{item.no_tagihan}</td>
-                <td className="px-4 py-3 text-slate-400">{item.tanggal}</td>
+                <td className="px-4 py-3 text-slate-400">{fmtDate(item.tanggal)}</td>
                 <td className="px-4 py-3">{item.pelanggan_nama}</td>
                 <td className="px-4 py-3 text-right">
                   <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-blue-500/15 text-blue-400">{item.jumlah_sj} SJ</span>
@@ -166,7 +167,7 @@ export default function SuratTagihanPage() {
           <div className="space-y-4">
             {/* Header info */}
             <div className="grid grid-cols-2 gap-4 text-sm">
-              <div><span className="text-gray-500 dark:text-slate-500">Tanggal:</span> <span className="text-gray-800 dark:text-slate-200 ml-1">{detailModal.tanggal}</span></div>
+              <div><span className="text-gray-500 dark:text-slate-500">Tanggal:</span> <span className="text-gray-800 dark:text-slate-200 ml-1">{fmtDate(detailModal.tanggal)}</span></div>
               <div><span className="text-gray-500 dark:text-slate-500">Pelanggan:</span> <span className="text-gray-800 dark:text-slate-200 ml-1 font-medium">{detailModal.pelanggan_nama}</span></div>
               {detailModal.keterangan && <div className="col-span-2"><span className="text-gray-500 dark:text-slate-500">Keterangan:</span> <span className="text-gray-800 dark:text-slate-200 ml-1">{detailModal.keterangan}</span></div>}
             </div>
@@ -229,7 +230,7 @@ export default function SuratTagihanPage() {
                                           return (
                                             <tr key={sj.id} className="border-b border-gray-100 dark:border-slate-700/20">
                                               <td className="px-3 py-1.5 font-mono font-medium text-gray-700 dark:text-slate-200">{sj.no_surat_jalan}</td>
-                                              <td className="px-3 py-1.5 text-gray-500 dark:text-slate-400">{sj.tanggal}</td>
+                                              <td className="px-3 py-1.5 text-gray-500 dark:text-slate-400">{fmtDate(sj.tanggal)}</td>
                                               <td className="px-3 py-1.5 text-gray-500 dark:text-slate-400">{sj.sopir_nama}<br/><span className="font-mono text-gray-400">{sj.no_polisi}</span></td>
                                               <td colSpan={4} className="px-3 py-1.5 text-gray-400 italic">-</td>
                                               <td className="px-3 py-1.5 text-right font-medium text-gray-700 dark:text-slate-200">{fmt(sj.total_penjualan)}</td>
@@ -241,7 +242,7 @@ export default function SuratTagihanPage() {
                                             {idx === 0 && (
                                               <>
                                                 <td rowSpan={items.length} className="px-3 py-1.5 font-mono font-medium text-gray-700 dark:text-slate-200 align-top border-r border-gray-100 dark:border-slate-700/30">{sj.no_surat_jalan}</td>
-                                                <td rowSpan={items.length} className="px-3 py-1.5 text-gray-500 dark:text-slate-400 align-top border-r border-gray-100 dark:border-slate-700/30">{sj.tanggal}</td>
+                                                <td rowSpan={items.length} className="px-3 py-1.5 text-gray-500 dark:text-slate-400 align-top border-r border-gray-100 dark:border-slate-700/30">{fmtDate(sj.tanggal)}</td>
                                                 <td rowSpan={items.length} className="px-3 py-1.5 align-top border-r border-gray-100 dark:border-slate-700/30">
                                                   <span className="text-gray-600 dark:text-slate-300">{sj.sopir_nama}</span><br/>
                                                   <span className="font-mono text-gray-400 dark:text-slate-500">{sj.no_polisi}</span>
@@ -337,7 +338,7 @@ export default function SuratTagihanPage() {
                               : <Square size={16} className="text-gray-300 dark:text-slate-600 inline" />}
                           </td>
                           <td className="px-3 py-2 font-mono">{sj.no_surat_jalan}</td>
-                          <td className="px-3 py-2 text-slate-400">{sj.tanggal}</td>
+                          <td className="px-3 py-2 text-slate-400">{fmtDate(sj.tanggal)}</td>
                           <td className="px-3 py-2 text-slate-400">{sj.wilayah_nama}</td>
                           <td className="px-3 py-2 text-right font-medium">{fmt(sj.total_penjualan)}</td>
                         </tr>
