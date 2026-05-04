@@ -5,6 +5,8 @@ const { pathToFileURL } = require('url');
 
 // Linux sandbox fix
 app.commandLine.appendSwitch('no-sandbox');
+// Force Indonesian locale for date inputs (DD/MM/YYYY)
+app.commandLine.appendSwitch('lang', 'id-ID');
 
 const PORT = 3001;
 const isDev = !app.isPackaged;

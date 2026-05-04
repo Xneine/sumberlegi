@@ -1,3 +1,5 @@
 1.0.2 -> constraint unique surat jalan and check already exisiting surat jalan
 1.0.3 -> migration logic
 1.0.4 -> font size
+1.0.6 -> print layout
+1.0.7 -> date format

@@ -238,6 +238,7 @@ export default function SuratJalanPage() {
   );
 
   const fmt = (v: number) => `Rp. ${v.toLocaleString('id-ID')}`;
+  const fmtDate = (d: string) => { const p = d.split('-'); return p.length === 3 ? `${p[2]}-${p[1]}-${p[0]}` : d; };
 
   return (
     <div>
@@ -273,7 +274,7 @@ export default function SuratJalanPage() {
             ) : data.map(item => (
               <tr key={item.id} className="border-b border-gray-100 hover:bg-gray-50 dark:border-slate-700/30 dark:hover:bg-slate-700/20">
                 <td className="px-4 py-3 font-medium font-mono">{item.no_surat_jalan}</td>
-                <td className="px-4 py-3 text-slate-400">{item.tanggal}</td>
+                <td className="px-4 py-3 text-slate-400">{fmtDate(item.tanggal)}</td>
                 <td className="px-4 py-3">{item.pelanggan_nama}</td>
                 <td className="px-4 py-3 text-slate-500">{item.proyek_nama || '-'}</td>
                 <td className="px-4 py-3 text-slate-400">{item.sopir_nama}</td>
@@ -302,7 +303,7 @@ export default function SuratJalanPage() {
         <Modal open={!!detailModal} onClose={() => setDetailModal(null)} title={`Detail SJ: ${detailModal.no_surat_jalan}`} size="lg">
           <div className="space-y-4">
             <div className="grid grid-cols-3 gap-4 text-sm">
-              <div><span className="text-gray-500 dark:text-slate-500">Tanggal:</span> <span className="text-gray-800 dark:text-slate-200 ml-1">{detailModal.tanggal}</span></div>
+              <div><span className="text-gray-500 dark:text-slate-500">Tanggal:</span> <span className="text-gray-800 dark:text-slate-200 ml-1">{fmtDate(detailModal.tanggal)}</span></div>
               <div><span className="text-gray-500 dark:text-slate-500">Pelanggan:</span> <span className="text-gray-800 dark:text-slate-200 ml-1">{detailModal.pelanggan_nama}</span></div>
               <div><span className="text-gray-500 dark:text-slate-500">Proyek:</span> <span className="text-gray-800 dark:text-slate-200 ml-1">{detailModal.proyek_nama || '-'}</span></div>
               <div><span className="text-gray-500 dark:text-slate-500">Wilayah:</span> <span className="text-gray-800 dark:text-slate-200 ml-1">{detailModal.wilayah_nama}</span></div>
