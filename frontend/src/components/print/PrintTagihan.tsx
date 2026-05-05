@@ -17,9 +17,13 @@ interface TagihanPrintData {
 const fmt = (v: number) => v.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const fmtMoney = (v: number) => v.toLocaleString('id-ID', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
 const fmtDate = (d: string) => {
-  const dt = new Date(d);
+  const parts = d.split('-');
+  if (parts.length !== 3) return d;
+  const monthIndex = Number(parts[1]) - 1;
   const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-  return `${String(dt.getDate()).padStart(2,'0')}-${months[dt.getMonth()]}-${String(dt.getFullYear()).slice(-2)}`;
+  const month = months[monthIndex];
+  if (!month) return d;
+  return `${parts[2].padStart(2,'0')}-${month}-${parts[0].slice(-2)}`;
 };
 const shortSatuan = (s: string) => {
   if (s.toLowerCase() === 'ritase') return 'RIT';

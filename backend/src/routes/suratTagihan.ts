@@ -5,9 +5,9 @@ const router = Router();
 
 // Generate next tagihan number: MMYY/ST/0001
 function generateNoTagihan(db: any, tanggal: string): string {
-    const d = new Date(tanggal);
-    const mm = String(d.getMonth() + 1).padStart(2, '0');
-    const yy = String(d.getFullYear()).slice(-2);
+    const [year, month] = tanggal.split('-');
+    const mm = month;
+    const yy = year.slice(-2);
     const prefix = `${mm}${yy}/ST/`;
 
     const last = db.prepare(
