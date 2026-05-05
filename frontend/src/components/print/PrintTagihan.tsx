@@ -1,4 +1,5 @@
 import { forwardRef } from 'react';
+import { createPortal } from 'react-dom';
 
 interface SJItem {
   barang_nama: string; satuan: string; qty: number; harga: number; harga_transport: number; subtotal: number;
@@ -88,7 +89,7 @@ function flattenRows(sjList: SuratJalanPrint[]): PrintRow[] {
  * each row is ~18px. So roughly 17-18 rows fit comfortably.
  * We use a conservative estimate.
  */
-const MAX_ROWS_PER_HALF = 13;
+const MAX_ROWS_PER_HALF = 12;
 
 interface HalfPageData {
   proyek: string;
@@ -296,15 +297,18 @@ const PrintTagihan = forwardRef<HTMLDivElement, { data: TagihanPrintData }>(({ d
     physicalPages.push(halfPages.slice(i, i + 2));
   }
 
-  return (
+  const printMarkup = (
     <div ref={ref} className="print-tagihan">
       <style>{`
         .print-tagihan { display: none; }
         @media print {
-          body * {
-            visibility: hidden !important;
+          html,
+          body {
             margin: 0 !important;
             padding: 0 !important;
+          }
+          body > :not(.print-tagihan) {
+            display: none !important;
           }
           .print-tagihan,
           .print-tagihan * {
@@ -346,6 +350,7 @@ const PrintTagihan = forwardRef<HTMLDivElement, { data: TagihanPrintData }>(({ d
           }
           .print-page:last-child {
             page-break-after: auto;
+            break-after: auto;
           }
 
           /* Each invoice occupies exactly half of the physical printed sheet. */
@@ -423,6 +428,9 @@ const PrintTagihan = forwardRef<HTMLDivElement, { data: TagihanPrintData }>(({ d
       ))}
     </div>
   );
+
+  if (typeof document === 'undefined') return null;
+  return createPortal(printMarkup, document.body);
 });
 
 PrintTagihan.displayName = 'PrintTagihan';
