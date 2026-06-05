@@ -116,7 +116,7 @@ function HalfPage({
         <h1 style={{ fontSize: 22, fontWeight: 'bold', margin: 0 }}>TAGIHAN - SUMBER LEGI</h1>
       </div>
 
-      <div className="tagihan-meta" style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 12 }}>
+      <div className="tagihan-meta" style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
         <div>
           <table style={{ fontSize: 14 }}>
             <tbody>
@@ -124,21 +124,22 @@ function HalfPage({
             </tbody>
           </table>
         </div>
-        <div style={{ border: '1px solid #000', padding: '4px 12px' }}>
-          <table style={{ fontSize: 14 }}>
-            <tbody>
-              <tr><td>Nama Pelanggan</td><td style={{ padding: '0 8px' }}>:</td><td style={{ fontWeight: 'bold' }}>{data.pelanggan_nama}</td></tr>
-              <tr><td>Alamat</td><td style={{ padding: '0 8px' }}>:</td><td>{data.pelanggan_alamat || data.pelanggan_kota || '-'}</td></tr>
-              <tr><td>No. Surat Tagihan</td><td style={{ padding: '0 8px' }}>:</td><td style={{ fontWeight: 'bold' }}>{data.no_tagihan}</td></tr>
-            </tbody>
-          </table>
+        <div>
+          <div style={{ border: '1px solid #000', padding: '4px 12px' }}>
+            <table style={{ fontSize: 14 }}>
+              <tbody>
+                <tr><td>Nama Pelanggan</td><td style={{ padding: '0 8px' }}>:</td><td style={{ fontWeight: 'bold' }}>{data.pelanggan_nama}</td></tr>
+                <tr><td>Alamat</td><td style={{ padding: '0 8px' }}>:</td><td>{data.pelanggan_alamat || data.pelanggan_kota || '-'}</td></tr>
+                <tr><td>No. Surat Tagihan</td><td style={{ padding: '0 8px' }}>:</td><td style={{ fontWeight: 'bold' }}>{data.no_tagihan}</td></tr>
+              </tbody>
+            </table>
+          </div>
+          {/* Jumlah Tagihan grand total - below customer box */}
+          <div style={{ textAlign: 'right', marginTop: 4 }}>
+            <span style={{ fontWeight: 'bold', fontSize: 15 }}>Jumlah Tagihan : Rp.</span>
+            <span style={{ fontWeight: 'bold', marginLeft: 12, fontSize: 15 }}>{fmtMoney(grandTotal)}</span>
+          </div>
         </div>
-      </div>
-
-      {/* Jumlah Tagihan grand total */}
-      <div style={{ textAlign: 'center', marginBottom: 6 }}>
-        <span style={{ fontWeight: 'bold', fontSize: 15 }}>Jumlah Tagihan : Rp.</span>
-        <span style={{ fontWeight: 'bold', marginLeft: 12, fontSize: 17 }}>{fmtMoney(grandTotal)}</span>
       </div>
 
       {/* Proyek section */}
