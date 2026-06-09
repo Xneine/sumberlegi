@@ -136,8 +136,8 @@ function HalfPage({
           </div>
           {/* Jumlah Tagihan grand total - below customer box */}
           <div style={{ textAlign: 'right', marginTop: 4 }}>
-            <span style={{ fontWeight: 'bold', fontSize: 15 }}>Jumlah Tagihan : Rp.</span>
-            <span style={{ fontWeight: 'bold', marginLeft: 12, fontSize: 15 }}>{fmtMoney(grandTotal)}</span>
+            <span style={{ fontSize: 15 }}>Jumlah Tagihan : Rp.</span>
+            <span style={{ marginLeft: 12, fontSize: 15 }}>{fmtMoney(grandTotal)}</span>
           </div>
         </div>
       </div>
