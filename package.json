@@ -20,9 +20,11 @@
     "electron:build": "npm run build && electron-builder --linux --win",
     "electron:build:linux": "npm run build && electron-builder --linux",
     "electron:build:win": "npm run build && electron-builder --win",
-    "postinstall": "cd backend && npm install && cd ../frontend && npm install"
+    "rebuild:native": "electron-rebuild -f -w @thiagoelg/node-printer",
+    "postinstall": "cd backend && npm install && cd ../frontend && npm install && cd .. && npm run rebuild:native"
   },
   "dependencies": {
+    "@thiagoelg/node-printer": "^0.6.2",
     "better-sqlite3": "^11.8.1",
     "cors": "^2.8.5",
     "express": "^4.21.2"
@@ -36,7 +38,8 @@
       "backend/public/**/*"
     ],
     "asarUnpack": [
-      "node_modules/better-sqlite3/**/*"
+      "node_modules/better-sqlite3/**/*",
+      "node_modules/@thiagoelg/node-printer/**/*"
     ],
     "linux": {
       "target": ["deb"],
@@ -58,6 +61,7 @@
     }
   },
   "devDependencies": {
+    "@electron/rebuild": "^4.2.0",
     "concurrently": "^9.1.2",
     "electron": "^35.2.0",
     "electron-builder": "^26.0.12"
