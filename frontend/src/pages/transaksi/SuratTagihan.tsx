@@ -5,7 +5,7 @@ import Modal from '../../components/ui/Modal';
 import Button from '../../components/ui/Button';
 import Input from '../../components/ui/Input';
 import { ConfirmModal } from '../../components/shared/ConfirmModal';
-import PrintTagihan from '../../components/print/PrintTagihan';
+import { generateRawTagihan } from '../../components/print/PrintTagihan';
 
 interface SuratTagihan {
   id: number; no_tagihan: string; pelanggan_id: number; tanggal: string;
@@ -26,7 +26,6 @@ export default function SuratTagihanPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [detailModal, setDetailModal] = useState<SuratTagihan | null>(null);
   const [deleteItem, setDeleteItem] = useState<SuratTagihan | null>(null);
-  const [printData, setPrintData] = useState<any>(null);
 
   const [pelangganList, setPelangganList] = useState<Option[]>([]);
   const [unbilledSJ, setUnbilledSJ] = useState<SuratJalanRef[]>([]);
@@ -73,8 +72,10 @@ export default function SuratTagihanPage() {
   const handlePrint = async (item: SuratTagihan) => {
     try {
       const detail = await api.get<any>(api.suratTagihan, item.id);
-      setPrintData(detail);
-      setTimeout(() => window.print(), 300);
+      const raw = generateRawTagihan(detail);
+      if (!window.electronAPI) { alert('Cetak RAW hanya tersedia di aplikasi desktop.'); return; }
+      const result = await window.electronAPI.printRaw(raw);
+      if (!result.success) alert(`Gagal mencetak: ${result.error}`);
     } catch (e: any) { alert(e.message); }
   };
 
@@ -368,9 +369,6 @@ export default function SuratTagihanPage() {
 
       <ConfirmModal open={!!deleteItem} onClose={() => setDeleteItem(null)} onConfirm={remove}
         title="Hapus Surat Tagihan" message={`Yakin hapus "${deleteItem?.no_tagihan}"? Surat Jalan yang terkait akan kembali ke status belum ditagih.`} />
-
-      {/* Hidden print layout */}
-      {printData && <PrintTagihan data={printData} />}
     </div>
   );
 }

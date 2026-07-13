@@ -1,6 +1,3 @@
-import { forwardRef } from 'react';
-import { createPortal } from 'react-dom';
-
 interface SJItem {
   barang_nama: string; satuan: string; qty: number; harga: number; harga_transport: number; subtotal: number;
 }
@@ -31,12 +28,70 @@ const shortSatuan = (s: string) => {
   return s;
 };
 
-/**
- * Flatten all items for a project into printable rows.
- * Each row = one line in the table.
- */
+// ESC/P control codes for dot-matrix (draft mode, 10 CPI / 6 LPI).
+const ESC_RESET = '\x1B@';
+const ESC_LINE_SPACING_1_6 = '\x1B2';
+const ESC_BOLD_ON = '\x1BE';
+const ESC_BOLD_OFF = '\x1BF';
+const FORM_FEED = '\x0C';
+const NL = '\r\n';
+
+const PAGE_WIDTH = 80;
+// Body area of a half-page is a fixed 16-line slot (lines 17-32 of 33). 2 of those
+// lines are always reserved for the "Total Proyek" block so a chunk's line budget
+// never depends on whether it turns out to be the group's last chunk.
+const BODY_LINES = 16;
+const MAX_ROWS_PER_HALF = BODY_LINES - 2;
+
+const COL = { tanggal: 9, noSJ: 11, nopol: 10, barang: 12, qty: 6, harga: 9, satuan: 6, subtotal: 10 };
+
+const padRight = (text: string, width: number): string => {
+  const t = text.length > width ? text.slice(0, width) : text;
+  return t + ' '.repeat(width - t.length);
+};
+const padLeft = (text: string, width: number): string => {
+  const t = text.length > width ? text.slice(0, width) : text;
+  return ' '.repeat(width - t.length) + t;
+};
+const centerText = (text: string, width: number): string => {
+  const t = text.length > width ? text.slice(0, width) : text;
+  const total = width - t.length;
+  const left = Math.floor(total / 2);
+  return ' '.repeat(left) + t + ' '.repeat(total - left);
+};
+const bold = (text: string): string => `${ESC_BOLD_ON}${text}${ESC_BOLD_OFF}`;
+
+/** Bordered "| label : value |" line, padded/truncated to PAGE_WIDTH. Padding is
+ * computed on the plain text so the invisible bold escape codes don't skew it. */
+function boxLine(label: string, value: string, isBold: boolean): string {
+  const innerWidth = PAGE_WIDTH - 2;
+  const prefix = ` ${label.padEnd(18)}: `;
+  const maxValueLen = Math.max(0, innerWidth - prefix.length);
+  const clippedValue = value.length > maxValueLen ? value.slice(0, maxValueLen) : value;
+  const plain = prefix + clippedValue;
+  const padCount = innerWidth - plain.length;
+  const content = (isBold ? prefix + bold(clippedValue) : plain) + ' '.repeat(padCount);
+  return '|' + content + '|';
+}
+
+function formatColumns(vals: {
+  tanggal: string; noSJ: string; nopol: string; barang: string;
+  qty: string; harga: string; satuan: string; subtotal: string;
+}): string {
+  return [
+    padRight(vals.tanggal, COL.tanggal),
+    padRight(vals.noSJ, COL.noSJ),
+    padRight(vals.nopol, COL.nopol),
+    padRight(vals.barang, COL.barang),
+    padLeft(vals.qty, COL.qty),
+    padLeft(vals.harga, COL.harga),
+    centerText(vals.satuan, COL.satuan),
+    padLeft(vals.subtotal, COL.subtotal),
+  ].join(' ');
+}
+
 interface PrintRow {
-  tanggal?: string;   // only on first item of SJ
+  tanggal?: string;   // only set on the first item of a SJ (or a re-printed continuation header)
   noSJ?: string;
   nopol?: string;
   barangNama: string;
@@ -44,7 +99,7 @@ interface PrintRow {
   harga: number;
   satuan: string;
   subtotal: number;
-  sjRowSpan?: number; // only on first item of SJ
+  sjRowSpan?: number; // presence marks this row as carrying the SJ header info
 }
 
 function flattenRows(sjList: SuratJalanPrint[]): PrintRow[] {
@@ -82,140 +137,14 @@ function flattenRows(sjList: SuratJalanPrint[]): PrintRow[] {
   return rows;
 }
 
-/**
- * Maximum rows that fit in a half-page.
- * Header area takes ~120px, footer ~20px, table header ~25px, total row ~25px.
- * Available height for table body: ~5.5in = 396px at 72dpi, but at print resolution
- * each row is ~18px. So roughly 17-18 rows fit comfortably.
- * We use a conservative estimate.
- */
-const MAX_ROWS_PER_HALF = 12;
-
 interface HalfPageData {
   proyek: string;
   rows: PrintRow[];
-  showTotal: boolean;  // only on the last half-page of a project
+  showTotal: boolean;
   groupTotal: number;
-  isFirstOfProyek: boolean; // show "Proyek : xxx" label
 }
 
-/** Render one half-page block (header + proyek + table rows) */
-function HalfPage({
-  data, half, halfLabel, totalHalaman, grandTotal,
-}: {
-  data: TagihanPrintData;
-  half: HalfPageData;
-  halfLabel: string;
-  totalHalaman: number;
-  grandTotal: number;
-}) {
-  return (
-    <div className="half-page">
-      {/* Header */}
-      <div style={{ textAlign: 'center', marginBottom: 4, borderBottom: '2px solid #000', paddingBottom: 3 }}>
-        <h1 style={{ fontSize: 22, fontWeight: 'bold', margin: 0 }}>TAGIHAN - SUMBER LEGI</h1>
-      </div>
-
-      <div className="tagihan-meta" style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
-        <div>
-          <table style={{ fontSize: 14 }}>
-            <tbody>
-              <tr><td>Tagihan</td><td style={{ padding: '0 8px' }}>:</td><td>{data.tanggal.split('-').reverse().join('-')}</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <div>
-          <div style={{ border: '1px solid #000', padding: '4px 12px' }}>
-            <table style={{ fontSize: 14 }}>
-              <tbody>
-                <tr><td>Nama Pelanggan</td><td style={{ padding: '0 8px' }}>:</td><td style={{ fontWeight: 'bold' }}>{data.pelanggan_nama}</td></tr>
-                <tr><td>Alamat</td><td style={{ padding: '0 8px' }}>:</td><td>{data.pelanggan_alamat || data.pelanggan_kota || '-'}</td></tr>
-                <tr><td>No. Surat Tagihan</td><td style={{ padding: '0 8px' }}>:</td><td style={{ fontWeight: 'bold' }}>{data.no_tagihan}</td></tr>
-              </tbody>
-            </table>
-          </div>
-          {/* Jumlah Tagihan grand total - below customer box */}
-          <div style={{ textAlign: 'right', marginTop: 4 }}>
-            <span style={{ fontSize: 15 }}>Jumlah Tagihan : Rp.</span>
-            <span style={{ marginLeft: 12, fontSize: 15 }}>{fmtMoney(grandTotal)}</span>
-          </div>
-        </div>
-      </div>
-
-      {/* Proyek section */}
-      <div style={{ fontWeight: 'bold', marginBottom: 4, borderBottom: '1px solid #000', paddingBottom: 2 }}>
-        Proyek : {half.proyek}
-      </div>
-
-      <table className="tagihan-items" style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14 }}>
-        <colgroup>
-          <col style={{ width: '12%' }} />
-          <col style={{ width: '11%' }} />
-          <col style={{ width: '12%' }} />
-          <col style={{ width: '26%' }} />
-          <col style={{ width: '8%' }} />
-          <col style={{ width: '11%' }} />
-          <col style={{ width: '9%' }} />
-          <col style={{ width: '11%' }} />
-        </colgroup>
-        <thead>
-          <tr style={{ borderBottom: '1px solid #000' }}>
-            <th style={{ textAlign: 'left', padding: '2px 4px' }}>Tanggal</th>
-            <th style={{ textAlign: 'left', padding: '2px 4px' }}>No. S.J.</th>
-            <th style={{ textAlign: 'left', padding: '2px 4px' }}>Nopol</th>
-            <th style={{ textAlign: 'left', padding: '2px 4px' }}>Nama Barang</th>
-            <th style={{ textAlign: 'right', padding: '2px 4px' }}>Qty</th>
-            <th style={{ textAlign: 'right', padding: '2px 4px' }}>Harga</th>
-            <th style={{ textAlign: 'center', padding: '2px 4px' }}>Satuan</th>
-            <th style={{ textAlign: 'right', padding: '2px 4px' }}>Subtotal</th>
-          </tr>
-        </thead>
-        <tbody>
-          {half.rows.map((row, idx) => (
-            <tr key={idx}>
-              {row.sjRowSpan !== undefined && (
-                <>
-                  <td style={{ padding: '2px 4px', verticalAlign: 'top' }}>{row.tanggal}</td>
-                  <td style={{ padding: '2px 4px', verticalAlign: 'top' }}>{row.noSJ}</td>
-                  <td style={{ padding: '2px 4px', verticalAlign: 'top' }}>{row.nopol}</td>
-                </>
-              )}
-              {row.sjRowSpan === undefined && (
-                <>
-                  <td style={{ padding: '2px 4px' }}></td>
-                  <td style={{ padding: '2px 4px' }}></td>
-                  <td style={{ padding: '2px 4px' }}></td>
-                </>
-              )}
-              <td style={{ padding: '2px 4px' }}>{row.barangNama}</td>
-              <td style={{ padding: '2px 4px', textAlign: 'right' }}>{row.qty ? fmt(row.qty) : ''}</td>
-              <td style={{ padding: '2px 4px', textAlign: 'right' }}>{row.harga ? fmtMoney(row.harga) : ''}</td>
-              <td style={{ padding: '2px 4px', textAlign: 'center' }}>{row.satuan !== '-' ? shortSatuan(row.satuan) : ''}</td>
-              <td style={{ padding: '2px 4px', textAlign: 'right' }}>{row.subtotal ? fmtMoney(row.subtotal) : ''}</td>
-            </tr>
-          ))}
-        </tbody>
-        {half.showTotal && (
-          <tfoot>
-            <tr style={{ borderTop: '1px solid #000' }}>
-              <td colSpan={3}></td>
-              <td colSpan={3} style={{ padding: '6px 4px 2px', textAlign: 'right', fontWeight: 'bold' }}>Total Proyek : Rp.</td>
-              <td colSpan={2} style={{ padding: '6px 4px 2px', textAlign: 'right', fontWeight: 'bold' }}>{fmtMoney(half.groupTotal)}</td>
-            </tr>
-          </tfoot>
-        )}
-      </table>
-
-      {/* Half-page footer */}
-      <div className="half-footer">
-        <span>{halfLabel} dari {totalHalaman}</span>
-      </div>
-    </div>
-  );
-}
-
-const PrintTagihan = forwardRef<HTMLDivElement, { data: TagihanPrintData }>(({ data }, ref) => {
-  // Group SJ by proyek
+function buildHalfPages(data: TagihanPrintData): HalfPageData[] {
   const groups: Record<string, SuratJalanPrint[]> = {};
   for (const sj of data.surat_jalan) {
     const key = sj.proyek_nama || 'Lainnya';
@@ -223,216 +152,131 @@ const PrintTagihan = forwardRef<HTMLDivElement, { data: TagihanPrintData }>(({ d
     groups[key].push(sj);
   }
 
-  const proyekEntries = Object.entries(groups);
-  const grandTotal = data.surat_jalan.reduce((s, sj) => s + sj.total_penjualan, 0);
-
-  // Build half-page list with pagination per project
   const halfPages: HalfPageData[] = [];
 
-  for (const [proyek, sjList] of proyekEntries) {
+  for (const [proyek, sjList] of Object.entries(groups)) {
     const allRows = flattenRows(sjList);
     const groupTotal = sjList.reduce((s, sj) => s + sj.total_penjualan, 0);
 
     if (allRows.length === 0) {
-      halfPages.push({
-        proyek, rows: [], showTotal: true, groupTotal, isFirstOfProyek: true,
-      });
+      halfPages.push({ proyek, rows: [], showTotal: true, groupTotal });
       continue;
     }
 
-    // Split rows into chunks that fit a half-page.
-    // We need to be careful: don't break in the middle of a multi-item SJ group.
-    // But since we removed rowSpan and use empty cells instead, we CAN split anywhere.
-    // However, it's nicer to not split a SJ group across pages when possible.
-    // For simplicity and correctness, we split purely by row count, but ensure
-    // continuation rows (no sjRowSpan) get the SJ info re-printed at page top.
     let remaining = [...allRows];
     let isFirst = true;
+    let consumed = 0;
 
     while (remaining.length > 0) {
-      const isLastChunk = remaining.length <= MAX_ROWS_PER_HALF;
-      // Reserve 1 row for total if this is the last chunk
-      const maxRows = isLastChunk ? MAX_ROWS_PER_HALF : MAX_ROWS_PER_HALF;
-      const chunk = remaining.slice(0, maxRows);
-      remaining = remaining.slice(maxRows);
+      const chunk = remaining.slice(0, MAX_ROWS_PER_HALF);
+      remaining = remaining.slice(MAX_ROWS_PER_HALF);
 
-      // If the first row of a continuation chunk has no SJ info, we need to add it
-      // so the reader knows which SJ it belongs to
-      if (!isFirst && chunk.length > 0 && chunk[0].sjRowSpan === undefined) {
-        // Find the last SJ header before this chunk
-        const allBefore = allRows.slice(0, allRows.length - remaining.length - chunk.length);
-        let lastSJHeader: PrintRow | null = null;
+      // Continuation chunk starting mid-SJ: re-print the SJ header so the sheet is readable on its own.
+      if (!isFirst && chunk[0].sjRowSpan === undefined) {
+        const allBefore = allRows.slice(0, consumed);
         for (let i = allBefore.length - 1; i >= 0; i--) {
-          if (allBefore[i].sjRowSpan !== undefined) {
-            lastSJHeader = allBefore[i];
+          const header = allBefore[i];
+          if (header.sjRowSpan !== undefined) {
+            chunk[0] = { ...chunk[0], tanggal: header.tanggal, noSJ: header.noSJ, nopol: header.nopol, sjRowSpan: 1 };
             break;
           }
         }
-        if (lastSJHeader) {
-          chunk[0] = {
-            ...chunk[0],
-            tanggal: lastSJHeader.tanggal,
-            noSJ: lastSJHeader.noSJ,
-            nopol: lastSJHeader.nopol,
-            sjRowSpan: 1, // mark as SJ header row
-          };
-        }
       }
 
-      halfPages.push({
-        proyek,
-        rows: chunk,
-        showTotal: remaining.length === 0, // show total only on last chunk
-        groupTotal,
-        isFirstOfProyek: isFirst,
-      });
+      consumed += chunk.length;
+      halfPages.push({ proyek, rows: chunk, showTotal: remaining.length === 0, groupTotal });
       isFirst = false;
     }
   }
 
+  return halfPages;
+}
+
+function formatItemRow(row: PrintRow): string {
+  const hasHeader = row.sjRowSpan !== undefined;
+  return formatColumns({
+    tanggal: hasHeader ? (row.tanggal || '') : '',
+    noSJ: hasHeader ? (row.noSJ || '') : '',
+    nopol: hasHeader ? (row.nopol || '') : '',
+    barang: row.barangNama,
+    qty: row.qty ? fmt(row.qty) : '',
+    harga: row.harga ? fmtMoney(row.harga) : '',
+    satuan: row.satuan !== '-' ? shortSatuan(row.satuan) : '',
+    subtotal: row.subtotal ? fmtMoney(row.subtotal) : '',
+  });
+}
+
+/** Always returns exactly 33 lines, so consecutive half-pages land on a fixed
+ * physical offset (line 1 and line 34) regardless of how many item rows they hold. */
+function buildHalfPageLines(
+  data: TagihanPrintData,
+  half: HalfPageData,
+  globalHalfIdx: number,
+  totalHalfPages: number,
+  grandTotal: number,
+): string[] {
+  const lines: string[] = [];
+
+  lines.push(bold(centerText('TAGIHAN - SUMBER LEGI', PAGE_WIDTH)));
+  lines.push('='.repeat(PAGE_WIDTH));
+  lines.push('');
+  lines.push(`Tagihan : ${data.tanggal.split('-').reverse().join('-')}`);
+  lines.push('');
+  lines.push('+' + '-'.repeat(PAGE_WIDTH - 2) + '+');
+  lines.push(boxLine('Nama Pelanggan', data.pelanggan_nama, true));
+  lines.push(boxLine('Alamat', data.pelanggan_alamat || data.pelanggan_kota || '-', false));
+  lines.push(boxLine('No. Surat Tagihan', data.no_tagihan, true));
+  lines.push('+' + '-'.repeat(PAGE_WIDTH - 2) + '+');
+  lines.push(padLeft(`Jumlah Tagihan : Rp. ${fmtMoney(grandTotal)}`, PAGE_WIDTH));
+  lines.push('');
+  lines.push(bold(`Proyek : ${half.proyek}`));
+  lines.push('-'.repeat(PAGE_WIDTH));
+  lines.push(bold(formatColumns({
+    tanggal: 'Tanggal', noSJ: 'No. S.J.', nopol: 'Nopol', barang: 'Nama Barang',
+    qty: 'Qty', harga: 'Harga', satuan: 'Satuan', subtotal: 'Subtotal',
+  })));
+  lines.push('-'.repeat(PAGE_WIDTH));
+  // 16 fixed lines pushed so far.
+
+  const itemLines = half.rows.map(formatItemRow);
+  for (const line of itemLines) lines.push(line);
+  for (let i = itemLines.length; i < MAX_ROWS_PER_HALF; i++) lines.push('');
+
+  if (half.showTotal) {
+    lines.push('-'.repeat(PAGE_WIDTH));
+    lines.push(bold(padLeft(`Total Proyek : Rp. ${fmtMoney(half.groupTotal)}`, PAGE_WIDTH)));
+  } else {
+    lines.push('');
+    lines.push('');
+  }
+  // 16 + MAX_ROWS_PER_HALF-worth of body + 2 reserved lines = 32 lines so far.
+
+  lines.push(padLeft(`Halaman ${globalHalfIdx + 1} dari ${totalHalfPages}`, PAGE_WIDTH));
+  // 33 lines total.
+
+  return lines;
+}
+
+/** Produces the raw ESC/P byte string for a whole invoice, ready to be sent
+ * verbatim to a dot-matrix printer port (e.g. via `copy /b` on Windows). */
+export function generateRawTagihan(data: TagihanPrintData): string {
+  const halfPages = buildHalfPages(data);
+  const grandTotal = data.surat_jalan.reduce((s, sj) => s + sj.total_penjualan, 0);
   const totalHalfPages = halfPages.length;
 
-  // Pair half-pages into one physical print page: top 50% and bottom 50%.
-  const physicalPages: HalfPageData[][] = [];
+  let output = ESC_RESET + ESC_LINE_SPACING_1_6;
+
   for (let i = 0; i < halfPages.length; i += 2) {
-    physicalPages.push(halfPages.slice(i, i + 2));
+    const pair = halfPages.slice(i, i + 2);
+    pair.forEach((half, halfIdx) => {
+      const globalIdx = i + halfIdx;
+      const lines = buildHalfPageLines(data, half, globalIdx, totalHalfPages, grandTotal);
+      output += lines.join(NL) + NL;
+    });
+    output += FORM_FEED;
   }
 
-  const printMarkup = (
-    <div ref={ref} className="print-tagihan">
-      <style>{`
-        .print-tagihan { display: none; }
-        @media print {
-          html,
-          body {
-            margin: 0 !important;
-            padding: 0 !important;
-          }
-          body > :not(.print-tagihan) {
-            display: none !important;
-          }
-          .print-tagihan,
-          .print-tagihan * {
-            visibility: visible !important;
-          }
-          .print-tagihan {
-            display: block !important;
-            position: absolute;
-            left: 0;
-            top: 0;
-            width: 100%;
-            margin: 0 !important;
-            padding: 0 !important;
-            font-family: Arial, 'Liberation Sans', Helvetica, sans-serif;
-            font-size: 14px;
-            color: #000;
-            background: #fff;
-            z-index: 99999;
-          }
-          @page { size: 9.5in 11in portrait; margin: 0; }
+  return output;
+}
 
-          /*
-            One browser print page = one physical sheet.
-            Use viewport height so the split follows the selected printer paper size
-            instead of being scaled down from a hard-coded 9.5in x 11in layout.
-          */
-          .print-page {
-            width: 9.5in;
-            max-width: 100vw;
-            height: 100vh;
-            display: flex;
-            flex-direction: column;
-            page-break-after: always;
-            break-after: page;
-            margin: 0 !important;
-            padding: 0 !important;
-            box-sizing: border-box;
-            overflow: hidden;
-          }
-          .print-page:last-child {
-            page-break-after: auto;
-            break-after: auto;
-          }
-
-          /* Each invoice occupies exactly half of the physical printed sheet. */
-          .half-page {
-            position: relative;
-            width: 9.5in;
-            max-width: 100%;
-            height: 50%;
-            min-height: 50%;
-            max-height: 50%;
-            flex: 0 0 50%;
-            padding: 8mm 12mm 8mm 10mm !important;
-            box-sizing: border-box;
-            overflow: hidden;
-          }
-
-          .tagihan-items {
-            table-layout: fixed;
-            line-height: 1.18;
-          }
-
-          .tagihan-meta {
-            margin-bottom: 12px !important;
-          }
-
-          .tagihan-items th,
-          .tagihan-items td {
-            white-space: nowrap !important;
-            overflow: hidden !important;
-            text-overflow: clip !important;
-            word-break: normal !important;
-            overflow-wrap: normal !important;
-          }
-
-          .tagihan-items th,
-          .tagihan-items tbody td {
-            padding: 2px 4px !important;
-          }
-
-          .tagihan-items tfoot td {
-            padding: 6px 4px 2px !important;
-          }
-
-          .half-page:first-child {
-            border-bottom: 1px dashed #aaa;
-          }
-
-          .half-footer {
-            position: absolute;
-            bottom: 3mm;
-            right: 12mm;
-            font-size: 10px;
-            text-align: right;
-          }
-        }
-      `}</style>
-
-      {/* Render two invoice halves per physical print page. */}
-      {physicalPages.map((pair, pageIdx) => (
-        <div key={pageIdx} className="print-page">
-          {pair.map((half, halfIdx) => {
-            const globalHalfIdx = pageIdx * 2 + halfIdx;
-            return (
-              <HalfPage
-                key={`${half.proyek}-${globalHalfIdx}`}
-                data={data}
-                half={half}
-                halfLabel={`Halaman ${globalHalfIdx + 1}`}
-                totalHalaman={totalHalfPages}
-                grandTotal={grandTotal}
-              />
-            );
-          })}
-        </div>
-      ))}
-    </div>
-  );
-
-  if (typeof document === 'undefined') return null;
-  return createPortal(printMarkup, document.body);
-});
-
-PrintTagihan.displayName = 'PrintTagihan';
-export default PrintTagihan;
+export type { TagihanPrintData };

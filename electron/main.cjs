@@ -1,7 +1,12 @@
-const { app, BrowserWindow } = require('electron');
+const { app, BrowserWindow, ipcMain } = require('electron');
 const path = require('path');
 const http = require('http');
+const fs = require('fs');
+const os = require('os');
+const { execFile } = require('child_process');
 const { pathToFileURL } = require('url');
+
+const DEFAULT_PRINTER_TARGET = 'LPT1';
 
 // Linux sandbox fix
 app.commandLine.appendSwitch('no-sandbox');
@@ -90,6 +95,7 @@ function createWindow() {
     webPreferences: {
       nodeIntegration: false,
       contextIsolation: true,
+      preload: path.join(__dirname, 'preload.cjs'),
     },
   });
 
@@ -100,6 +106,30 @@ function createWindow() {
     mainWindow = null;
   });
 }
+
+function printRaw(rawText, printerTarget) {
+  return new Promise((resolve) => {
+    if (process.platform !== 'win32') {
+      resolve({ success: false, error: 'Raw printing hanya didukung di Windows.' });
+      return;
+    }
+    const target = printerTarget || DEFAULT_PRINTER_TARGET;
+    const tempFile = path.join(os.tmpdir(), `tagihan-${Date.now()}.prn`);
+    // latin1: setiap byte (termasuk kode kontrol ESC/P) ditulis apa adanya, tanpa transkode UTF-8.
+    fs.writeFile(tempFile, rawText, 'latin1', (writeErr) => {
+      if (writeErr) {
+        resolve({ success: false, error: writeErr.message });
+        return;
+      }
+      execFile('cmd.exe', ['/c', 'copy', '/b', tempFile, target], (execErr) => {
+        fs.unlink(tempFile, () => {});
+        resolve(execErr ? { success: false, error: execErr.message } : { success: true });
+      });
+    });
+  });
+}
+
+ipcMain.handle('print-raw', (_event, rawText, printerTarget) => printRaw(rawText, printerTarget));
 
 app.whenReady().then(async () => {
   try {
