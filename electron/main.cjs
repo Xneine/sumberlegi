@@ -1,7 +1,9 @@
 const { app, BrowserWindow, ipcMain } = require('electron');
 const path = require('path');
 const http = require('http');
-const rawPrinter = require('@thiagoelg/node-printer');
+const fs = require('fs');
+const os = require('os');
+const { execFile } = require('child_process');
 const { pathToFileURL } = require('url');
 
 // Linux sandbox fix
@@ -105,13 +107,24 @@ function createWindow() {
 
 function printRaw(rawText, printerTarget) {
   return new Promise((resolve) => {
-    // latin1: setiap byte (termasuk kode kontrol ESC/P) dikirim apa adanya, tanpa transkode UTF-8.
-    rawPrinter.printDirect({
-      data: Buffer.from(rawText, 'latin1'),
-      printer: printerTarget || undefined, // undefined => printer default sistem
-      type: 'RAW',
-      success: () => resolve({ success: true }),
-      error: (err) => resolve({ success: false, error: err instanceof Error ? err.message : String(err) }),
+    if (process.platform !== 'win32') {
+      resolve({ success: false, error: 'Cetak RAW hanya didukung di Windows.' });
+      return;
+    }
+    const tempFile = path.join(os.tmpdir(), `tagihan-${Date.now()}.prn`);
+    const scriptPath = path.join(__dirname, 'print-raw.ps1');
+    // latin1: setiap byte (termasuk kode kontrol ESC/P) ditulis apa adanya, tanpa transkode UTF-8.
+    fs.writeFile(tempFile, rawText, 'latin1', (writeErr) => {
+      if (writeErr) {
+        resolve({ success: false, error: writeErr.message });
+        return;
+      }
+      const args = ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', scriptPath, '-FilePath', tempFile];
+      if (printerTarget) args.push('-PrinterName', printerTarget);
+      execFile('powershell.exe', args, (execErr, _stdout, stderr) => {
+        fs.unlink(tempFile, () => {});
+        resolve(execErr ? { success: false, error: (stderr || execErr.message).trim() } : { success: true });
+      });
     });
   });
 }
