@@ -112,7 +112,11 @@ function printRaw(rawText, printerTarget) {
       return;
     }
     const tempFile = path.join(os.tmpdir(), `tagihan-${Date.now()}.prn`);
-    const scriptPath = path.join(__dirname, 'print-raw.ps1');
+    // powershell.exe is an external process — it can't read files packed inside app.asar,
+    // so the packaged build must reach the asarUnpack'd copy on real disk instead.
+    const scriptPath = app.isPackaged
+      ? path.join(process.resourcesPath, 'app.asar.unpacked', 'electron', 'print-raw.ps1')
+      : path.join(__dirname, 'print-raw.ps1');
     // latin1: setiap byte (termasuk kode kontrol ESC/P) ditulis apa adanya, tanpa transkode UTF-8.
     fs.writeFile(tempFile, rawText, 'latin1', (writeErr) => {
       if (writeErr) {

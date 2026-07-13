@@ -36,7 +36,8 @@
       "backend/public/**/*"
     ],
     "asarUnpack": [
-      "node_modules/better-sqlite3/**/*"
+      "node_modules/better-sqlite3/**/*",
+      "electron/print-raw.ps1"
     ],
     "linux": {
       "target": ["deb"],
