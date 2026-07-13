@@ -113,7 +113,7 @@ function HalfPage({
     <div className="half-page">
       {/* Header */}
       <div style={{ textAlign: 'center', marginBottom: 4, borderBottom: '2px solid #000', paddingBottom: 3 }}>
-        <h1 style={{ fontSize: 22, fontWeight: 'bold', margin: 0 }}>TAGIHAN - SUMBER LEGI</h1>
+        <h1 style={{ fontSize: 22, margin: 0 }}>TAGIHAN - SUMBER LEGI</h1>
       </div>
 
       <div className="tagihan-meta" style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
@@ -128,9 +128,9 @@ function HalfPage({
           <div style={{ border: '1px solid #000', padding: '4px 12px' }}>
             <table style={{ fontSize: 14 }}>
               <tbody>
-                <tr><td>Nama Pelanggan</td><td style={{ padding: '0 8px' }}>:</td><td style={{ fontWeight: 'bold' }}>{data.pelanggan_nama}</td></tr>
+                <tr><td>Nama Pelanggan</td><td style={{ padding: '0 8px' }}>:</td><td>{data.pelanggan_nama}</td></tr>
                 <tr><td>Alamat</td><td style={{ padding: '0 8px' }}>:</td><td>{data.pelanggan_alamat || data.pelanggan_kota || '-'}</td></tr>
-                <tr><td>No. Surat Tagihan</td><td style={{ padding: '0 8px' }}>:</td><td style={{ fontWeight: 'bold' }}>{data.no_tagihan}</td></tr>
+                <tr><td>No. Surat Tagihan</td><td style={{ padding: '0 8px' }}>:</td><td>{data.no_tagihan}</td></tr>
               </tbody>
             </table>
           </div>
@@ -143,7 +143,7 @@ function HalfPage({
       </div>
 
       {/* Proyek section */}
-      <div style={{ fontWeight: 'bold', marginBottom: 4, borderBottom: '1px solid #000', paddingBottom: 2 }}>
+      <div style={{ marginBottom: 4, borderBottom: '1px solid #000', paddingBottom: 2 }}>
         Proyek : {half.proyek}
       </div>
 
@@ -199,8 +199,8 @@ function HalfPage({
           <tfoot>
             <tr style={{ borderTop: '1px solid #000' }}>
               <td colSpan={3}></td>
-              <td colSpan={3} style={{ padding: '6px 4px 2px', textAlign: 'right', fontWeight: 'bold' }}>Total Proyek : Rp.</td>
-              <td colSpan={2} style={{ padding: '6px 4px 2px', textAlign: 'right', fontWeight: 'bold' }}>{fmtMoney(half.groupTotal)}</td>
+              <td colSpan={3} style={{ padding: '6px 4px 2px', textAlign: 'right' }}>Total Proyek : Rp.</td>
+              <td colSpan={2} style={{ padding: '6px 4px 2px', textAlign: 'right' }}>{fmtMoney(half.groupTotal)}</td>
             </tr>
           </tfoot>
         )}
@@ -323,7 +323,7 @@ const PrintTagihan = forwardRef<HTMLDivElement, { data: TagihanPrintData }>(({ d
             width: 100%;
             margin: 0 !important;
             padding: 0 !important;
-            font-family: Arial, 'Liberation Sans', Helvetica, sans-serif;
+            font-family: 'Courier New', Courier, monospace;
             font-size: 14px;
             color: #000;
             background: #fff;
