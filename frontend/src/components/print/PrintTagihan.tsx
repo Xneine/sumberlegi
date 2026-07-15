@@ -323,7 +323,7 @@ const PrintTagihan = forwardRef<HTMLDivElement, { data: TagihanPrintData }>(({ d
             width: 100%;
             margin: 0 !important;
             padding: 0 !important;
-            font-family: 'Lucida Console', Courier, monospace;
+            font-family: Consolas, 'Lucida Console', monospace;
             font-size: 14px;
             color: #000;
             background: #fff;
